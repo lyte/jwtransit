@@ -38,6 +38,11 @@ services:
       - "7787:7797"
     volumes:
       - /DATA/AppData/jwtransit/data:/data
+    # Optional. Public address used for link previews. Include
+    # https:// or http:// and leave off the trailing slash. Leave this
+    # commented out on a home network.
+    # environment:
+    #   - PUBLIC_URL=https://jwtransit.example.com
     x-casaos:
       envs: []
       ports:
@@ -99,6 +104,8 @@ The gear at the top right opens Settings:
 - **Dark mode.** System, Light, or Dark, remembered on this device the same way 3WORDS does. System follows the phone.
 
 You can add the site to a phone's home screen. Installing from outside your house needs HTTPS (a Cloudflare tunnel works). On the home network, over plain HTTP, it still works in the browser.
+
+Link previews use `jwtransit-share.jpg` (1200×630). `jwtransit-share@2x.jpg` is the same picture at 2400×1260. The address in the preview is chosen per request. Set `PUBLIC_URL` when the site is reached through a tunnel and the proxy does not send `X-Forwarded-Proto` and `X-Forwarded-Host`. Otherwise those headers are used, and a direct visit uses the request itself. Leave `PUBLIC_URL` commented out on a home network. Include `https://` or `http://` and leave off the trailing slash.
 
 While the PIN is off, anyone who can open the address can see and change the playlists.
 

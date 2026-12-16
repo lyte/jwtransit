@@ -147,20 +147,16 @@ button { cursor: pointer; }
   left: 50%;
   top: calc(50% + env(safe-area-inset-top) / 2);
   transform: translate(-50%, -50%);
-  height: 56px;
+  height: 58px;
   max-width: calc(100% - 120px);
 }
 
-.logo-wrap { overflow: hidden; }
 .logo-wrap img {
-  height: 56px;
+  height: 58px;
   width: auto;
   max-width: 100%;
   display: block;
 }
-.logo-wrap .logo-dark { display: none; }
-html[data-theme="dark"] .logo-wrap .logo-light { display: none; }
-html[data-theme="dark"] .logo-wrap .logo-dark { display: block; }
 
 .icon-btn {
   position: absolute;
