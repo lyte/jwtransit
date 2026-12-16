@@ -7,6 +7,7 @@ import { createAuth } from "./auth.js";
 import { languages, languageByCode } from "./languages.js";
 import { countsLabel, readPlaylist, writePlaylist } from "./playlist.js";
 import { createCatalog } from "./songs.js";
+import { withShareMeta } from "./origin.js";
 import { Store } from "./store.js";
 
 const PUBLIC_DIR = fileURLToPath(new URL("../public/", import.meta.url));
@@ -93,7 +94,7 @@ async function route(req, res, ctx) {
     sendJson(res, 405, { error: "That action isn't available." });
     return;
   }
-  await serveStatic(res, path, method);
+  await serveStatic(req, res, path, method);
 }
 
 async function api(req, res, ctx, settings, method, path) {
@@ -240,7 +241,7 @@ function present(meta) {
   };
 }
 
-async function serveStatic(res, path, method) {
+async function serveStatic(req, res, path, method) {
   const rel = path === "/" ? "index.html" : path.replace(/^\/+/, "");
   if (!rel || rel.split("/").includes("..")) {
     sendJson(res, 404, { error: "Not found." });
@@ -254,8 +255,11 @@ async function serveStatic(res, path, method) {
   try {
     const info = await stat(full);
     if (!info.isFile()) throw new Error("not a file");
-    const body = await readFile(full);
+    let body = await readFile(full);
     const type = TYPES[extname(full).toLowerCase()] || "application/octet-stream";
+    if (extname(full).toLowerCase() === ".html") {
+      body = Buffer.from(withShareMeta(body.toString("utf8"), req));
+    }
     const cache = full.endsWith(".html") || full.endsWith("sw.js") ? "no-cache" : "public, max-age=86400";
     res.statusCode = 200;
     res.setHeader("Content-Type", type);

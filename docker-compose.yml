@@ -8,6 +8,11 @@ services:
       - "7787:7797"
     volumes:
       - /DATA/AppData/jwtransit/data:/data
+    # Optional. Public address used for link previews. Include
+    # https:// or http:// and leave off the trailing slash. Leave this
+    # commented out on a home network.
+    # environment:
+    #   - PUBLIC_URL=https://jwtransit.example.com
     x-casaos:
       envs: []
       ports:
