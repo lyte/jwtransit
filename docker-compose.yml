@@ -1,0 +1,28 @@
+name: jwtransit
+services:
+  jwtransit:
+    image: ghcr.io/lyte/jwtransit:latest
+    container_name: jwtransit
+    restart: unless-stopped
+    ports:
+      - "7787:7797"
+    volumes:
+      - /DATA/AppData/jwtransit/data:/data
+    x-casaos:
+      envs: []
+      ports:
+        - container: "7797"
+          host: "7787"
+          description:
+            en_us: Web port for JWTransit
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: jwtransit
+  title:
+    en_us: JWTransit
+  tagline:
+    en_us: Take a JW Library playlist from home to the Kingdom Hall
+  icon: https://raw.githubusercontent.com/lyte/jwtransit/main/public/icons/icon-512.png
+  port_map: "7787"

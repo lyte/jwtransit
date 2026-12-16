@@ -1,0 +1,3674 @@
+[
+  {
+    "code": "E",
+    "name": "English",
+    "vernacular": "English",
+    "locale": "en",
+    "rtl": false,
+    "sign": false,
+    "meps": 0
+  },
+  {
+    "code": "ABB",
+    "name": "aba",
+    "vernacular": "aba",
+    "locale": "aba",
+    "rtl": false,
+    "sign": false,
+    "meps": 697
+  },
+  {
+    "code": "ABK",
+    "name": "Abkhaz",
+    "vernacular": "аԥсуа",
+    "locale": "ab",
+    "rtl": false,
+    "sign": false,
+    "meps": 338
+  },
+  {
+    "code": "LUC",
+    "name": "acf",
+    "vernacular": "acf",
+    "locale": "acf",
+    "rtl": false,
+    "sign": false,
+    "meps": 581
+  },
+  {
+    "code": "AC",
+    "name": "Acoli",
+    "vernacular": "Acoli",
+    "locale": "ach",
+    "rtl": false,
+    "sign": false,
+    "meps": 9
+  },
+  {
+    "code": "AF",
+    "name": "Afrikaans",
+    "vernacular": "Afrikaans",
+    "locale": "af",
+    "rtl": false,
+    "sign": false,
+    "meps": 10
+  },
+  {
+    "code": "AKA",
+    "name": "ahk",
+    "vernacular": "ahk",
+    "locale": "ahk",
+    "rtl": false,
+    "sign": false,
+    "meps": 499
+  },
+  {
+    "code": "AJG",
+    "name": "ajg",
+    "vernacular": "ajg",
+    "locale": "ajg",
+    "rtl": false,
+    "sign": false,
+    "meps": 953
+  },
+  {
+    "code": "FA",
+    "name": "Akan",
+    "vernacular": "Akan",
+    "locale": "fat",
+    "rtl": false,
+    "sign": false,
+    "meps": 64
+  },
+  {
+    "code": "IKN",
+    "name": "akl",
+    "vernacular": "akl",
+    "locale": "akl",
+    "rtl": false,
+    "sign": false,
+    "meps": 655
+  },
+  {
+    "code": "AL",
+    "name": "Albanian",
+    "vernacular": "shqip",
+    "locale": "sq",
+    "rtl": false,
+    "sign": false,
+    "meps": 11
+  },
+  {
+    "code": "ALT",
+    "name": "Altai",
+    "vernacular": "алтай",
+    "locale": "alt",
+    "rtl": false,
+    "sign": false,
+    "meps": 376
+  },
+  {
+    "code": "ALU",
+    "name": "Alur",
+    "vernacular": "Alur",
+    "locale": "alz",
+    "rtl": false,
+    "sign": false,
+    "meps": 752
+  },
+  {
+    "code": "AM",
+    "name": "Amharic",
+    "vernacular": "አማርኛ",
+    "locale": "am",
+    "rtl": false,
+    "sign": false,
+    "meps": 12
+  },
+  {
+    "code": "AI",
+    "name": "ami",
+    "vernacular": "ami",
+    "locale": "ami",
+    "rtl": false,
+    "sign": false,
+    "meps": 13
+  },
+  {
+    "code": "A",
+    "name": "Arabic",
+    "vernacular": "العربية",
+    "locale": "ar",
+    "rtl": true,
+    "sign": false,
+    "meps": 14
+  },
+  {
+    "code": "ARH",
+    "name": "arh",
+    "vernacular": "arh",
+    "locale": "arh",
+    "rtl": false,
+    "sign": false,
+    "meps": 884
+  },
+  {
+    "code": "REA",
+    "name": "Armenian",
+    "vernacular": "Հայերեն",
+    "locale": "hy",
+    "rtl": false,
+    "sign": false,
+    "meps": 393
+  },
+  {
+    "code": "AE",
+    "name": "Assamese",
+    "vernacular": "অসমীয়া",
+    "locale": "as",
+    "rtl": false,
+    "sign": false,
+    "meps": 16
+  },
+  {
+    "code": "ATI",
+    "name": "ati",
+    "vernacular": "ati",
+    "locale": "ati",
+    "rtl": false,
+    "sign": false,
+    "meps": 698
+  },
+  {
+    "code": "AKN",
+    "name": "Aukan",
+    "vernacular": "Okanisitongo",
+    "locale": "djk",
+    "rtl": false,
+    "sign": false,
+    "meps": 687
+  },
+  {
+    "code": "AP",
+    "name": "Aymara",
+    "vernacular": "Aymara",
+    "locale": "ay",
+    "rtl": false,
+    "sign": false,
+    "meps": 321
+  },
+  {
+    "code": "AJR",
+    "name": "Azerbaijani",
+    "vernacular": "Azərbaycan",
+    "locale": "az",
+    "rtl": false,
+    "sign": false,
+    "meps": 433
+  },
+  {
+    "code": "AJ",
+    "name": "Azerbaijani (Cyrillic)",
+    "vernacular": "азәрбајҹан (Кирил)",
+    "locale": "az-Cyrl",
+    "rtl": false,
+    "sign": false,
+    "meps": 304
+  },
+  {
+    "code": "AWN",
+    "name": "azo",
+    "vernacular": "azo",
+    "locale": "azo",
+    "rtl": false,
+    "sign": false,
+    "meps": 1098
+  },
+  {
+    "code": "BAK",
+    "name": "Bashkir",
+    "vernacular": "башҡорт",
+    "locale": "ba",
+    "rtl": false,
+    "sign": false,
+    "meps": 414
+  },
+  {
+    "code": "BQ",
+    "name": "Basque",
+    "vernacular": "Euskara",
+    "locale": "eu",
+    "rtl": false,
+    "sign": false,
+    "meps": 276
+  },
+  {
+    "code": "BS",
+    "name": "Bassa (Cameroon)",
+    "vernacular": "Basaa (Kamerun)",
+    "locale": "bas",
+    "rtl": false,
+    "sign": false,
+    "meps": 23
+  },
+  {
+    "code": "AK",
+    "name": "Batak (Karo)",
+    "vernacular": "Batak Karo",
+    "locale": "btx",
+    "rtl": false,
+    "sign": false,
+    "meps": 25
+  },
+  {
+    "code": "BT",
+    "name": "Batak (Toba)",
+    "vernacular": "Batak Toba",
+    "locale": "bbc",
+    "rtl": false,
+    "sign": false,
+    "meps": 27
+  },
+  {
+    "code": "AO",
+    "name": "bci",
+    "vernacular": "bci",
+    "locale": "bci",
+    "rtl": false,
+    "sign": false,
+    "meps": 21
+  },
+  {
+    "code": "BZK",
+    "name": "Belize Kriol",
+    "vernacular": "Bileez Kriol",
+    "locale": "bzj",
+    "rtl": false,
+    "sign": false,
+    "meps": 817
+  },
+  {
+    "code": "BE",
+    "name": "Bengali",
+    "vernacular": "বাংলা",
+    "locale": "bn",
+    "rtl": false,
+    "sign": false,
+    "meps": 29
+  },
+  {
+    "code": "IK",
+    "name": "Biak",
+    "vernacular": "Biak",
+    "locale": "bhw",
+    "rtl": false,
+    "sign": false,
+    "meps": 30
+  },
+  {
+    "code": "BI",
+    "name": "Bicol",
+    "vernacular": "Bicol",
+    "locale": "bcl",
+    "rtl": false,
+    "sign": false,
+    "meps": 31
+  },
+  {
+    "code": "LM",
+    "name": "Bislama",
+    "vernacular": "Bislama",
+    "locale": "bi",
+    "rtl": false,
+    "sign": false,
+    "meps": 32
+  },
+  {
+    "code": "BO",
+    "name": "Boulou",
+    "vernacular": "Bulu",
+    "locale": "bum",
+    "rtl": false,
+    "sign": false,
+    "meps": 33
+  },
+  {
+    "code": "BA",
+    "name": "bsq",
+    "vernacular": "bsq",
+    "locale": "bsq",
+    "rtl": false,
+    "sign": false,
+    "meps": 24
+  },
+  {
+    "code": "ET",
+    "name": "btg",
+    "vernacular": "btg",
+    "locale": "btg",
+    "rtl": false,
+    "sign": false,
+    "meps": 360
+  },
+  {
+    "code": "BTK",
+    "name": "bts",
+    "vernacular": "bts",
+    "locale": "bts",
+    "rtl": false,
+    "sign": false,
+    "meps": 880
+  },
+  {
+    "code": "BL",
+    "name": "Bulgarian",
+    "vernacular": "български",
+    "locale": "bg",
+    "rtl": false,
+    "sign": false,
+    "meps": 36
+  },
+  {
+    "code": "CQ",
+    "name": "cak",
+    "vernacular": "cak",
+    "locale": "cak",
+    "rtl": false,
+    "sign": false,
+    "meps": 277
+  },
+  {
+    "code": "CB",
+    "name": "Cambodian",
+    "vernacular": "ខ្មែរ",
+    "locale": "km",
+    "rtl": false,
+    "sign": false,
+    "meps": 38
+  },
+  {
+    "code": "NC",
+    "name": "caq",
+    "vernacular": "caq",
+    "locale": "caq",
+    "rtl": false,
+    "sign": false,
+    "meps": 324
+  },
+  {
+    "code": "AN",
+    "name": "Catalan",
+    "vernacular": "català",
+    "locale": "cat",
+    "rtl": false,
+    "sign": false,
+    "meps": 278
+  },
+  {
+    "code": "CC",
+    "name": "cbk",
+    "vernacular": "cbk",
+    "locale": "cbk",
+    "rtl": false,
+    "sign": false,
+    "meps": 40
+  },
+  {
+    "code": "CPI",
+    "name": "cce",
+    "vernacular": "cce",
+    "locale": "cce",
+    "rtl": false,
+    "sign": false,
+    "meps": 745
+  },
+  {
+    "code": "CV",
+    "name": "Cebuano",
+    "vernacular": "Cebuano",
+    "locale": "ceb",
+    "rtl": false,
+    "sign": false,
+    "meps": 39
+  },
+  {
+    "code": "CN",
+    "name": "Chichewa",
+    "vernacular": "Chichewa",
+    "locale": "ny",
+    "rtl": false,
+    "sign": false,
+    "meps": 42
+  },
+  {
+    "code": "CNS",
+    "name": "Chinese Cantonese (Simplified)",
+    "vernacular": "中文简体（广东话）",
+    "locale": "yue_hans",
+    "rtl": false,
+    "sign": false,
+    "meps": 1072
+  },
+  {
+    "code": "CHC",
+    "name": "Chinese Cantonese (Traditional)",
+    "vernacular": "中文繁體（廣東話）",
+    "locale": "yue_hant",
+    "rtl": false,
+    "sign": false,
+    "meps": 1071
+  },
+  {
+    "code": "CHS",
+    "name": "Chinese Mandarin (Simplified)",
+    "vernacular": "中文简体（普通话）",
+    "locale": "cmn_hans",
+    "rtl": false,
+    "sign": false,
+    "meps": 279
+  },
+  {
+    "code": "CH",
+    "name": "Chinese Mandarin (Traditional)",
+    "vernacular": "中文繁體（國語）",
+    "locale": "cmn_hant",
+    "rtl": false,
+    "sign": false,
+    "meps": 43
+  },
+  {
+    "code": "CG",
+    "name": "Chitonga",
+    "vernacular": "Chitonga",
+    "locale": "toi",
+    "rtl": false,
+    "sign": false,
+    "meps": 45
+  },
+  {
+    "code": "CT",
+    "name": "Chitonga (Malawi)",
+    "vernacular": "Chitonga (Malawi)",
+    "locale": "tog",
+    "rtl": false,
+    "sign": false,
+    "meps": 49
+  },
+  {
+    "code": "TB",
+    "name": "Chitumbuka",
+    "vernacular": "Chitumbuka",
+    "locale": "tum",
+    "rtl": false,
+    "sign": false,
+    "meps": 249
+  },
+  {
+    "code": "CK",
+    "name": "Chokwe",
+    "vernacular": "Chokwe",
+    "locale": "cjk",
+    "rtl": false,
+    "sign": false,
+    "meps": 46
+  },
+  {
+    "code": "CHL",
+    "name": "Chol",
+    "vernacular": "ch'ol",
+    "locale": "ctu",
+    "rtl": false,
+    "sign": false,
+    "meps": 442
+  },
+  {
+    "code": "TE",
+    "name": "Chuukese",
+    "vernacular": "Chuukese",
+    "locale": "chk",
+    "rtl": false,
+    "sign": false,
+    "meps": 245
+  },
+  {
+    "code": "CU",
+    "name": "Chuvash",
+    "vernacular": "чӑвашла",
+    "locale": "cv",
+    "rtl": false,
+    "sign": false,
+    "meps": 332
+  },
+  {
+    "code": "CHW",
+    "name": "CHW",
+    "vernacular": "CHW",
+    "locale": "nan-x-chw",
+    "rtl": false,
+    "sign": false,
+    "meps": 882
+  },
+  {
+    "code": "CO",
+    "name": "chw",
+    "vernacular": "chw",
+    "locale": "chw",
+    "rtl": false,
+    "sign": false,
+    "meps": 361
+  },
+  {
+    "code": "CW",
+    "name": "Cibemba",
+    "vernacular": "Cibemba",
+    "locale": "bem",
+    "rtl": false,
+    "sign": false,
+    "meps": 47
+  },
+  {
+    "code": "NM",
+    "name": "Cinamwanga",
+    "vernacular": "Cinamwanga",
+    "locale": "mwn",
+    "rtl": false,
+    "sign": false,
+    "meps": 48
+  },
+  {
+    "code": "CIN",
+    "name": "Cinyanja",
+    "vernacular": "Cinyanja",
+    "locale": "nya",
+    "rtl": false,
+    "sign": false,
+    "meps": 646
+  },
+  {
+    "code": "EMC",
+    "name": "cmi",
+    "vernacular": "cmi",
+    "locale": "cmi",
+    "rtl": false,
+    "sign": false,
+    "meps": 957
+  },
+  {
+    "code": "HK",
+    "name": "cnh",
+    "vernacular": "cnh",
+    "locale": "cnh",
+    "rtl": false,
+    "sign": false,
+    "meps": 78
+  },
+  {
+    "code": "AHK",
+    "name": "cni",
+    "vernacular": "cni",
+    "locale": "cni",
+    "rtl": false,
+    "sign": false,
+    "meps": 671
+  },
+  {
+    "code": "C",
+    "name": "Croatian",
+    "vernacular": "hrvatski",
+    "locale": "hr",
+    "rtl": false,
+    "sign": false,
+    "meps": 52
+  },
+  {
+    "code": "B",
+    "name": "Czech",
+    "vernacular": "čeština",
+    "locale": "cs",
+    "rtl": false,
+    "sign": false,
+    "meps": 53
+  },
+  {
+    "code": "DMR",
+    "name": "Damara",
+    "vernacular": "Damara",
+    "locale": "naq_x_dmr",
+    "rtl": false,
+    "sign": false,
+    "meps": 872
+  },
+  {
+    "code": "DG",
+    "name": "Dangme",
+    "vernacular": "Dangme",
+    "locale": "ada",
+    "rtl": false,
+    "sign": false,
+    "meps": 367
+  },
+  {
+    "code": "D",
+    "name": "Danish",
+    "vernacular": "Dansk",
+    "locale": "da",
+    "rtl": false,
+    "sign": false,
+    "meps": 54
+  },
+  {
+    "code": "YCB",
+    "name": "dnj",
+    "vernacular": "dnj",
+    "locale": "daf",
+    "rtl": false,
+    "sign": false,
+    "meps": 703
+  },
+  {
+    "code": "DA",
+    "name": "Douala",
+    "vernacular": "Douala",
+    "locale": "dua",
+    "rtl": false,
+    "sign": false,
+    "meps": 58
+  },
+  {
+    "code": "LF",
+    "name": "Drehu",
+    "vernacular": "Drehu",
+    "locale": "dhv",
+    "rtl": false,
+    "sign": false,
+    "meps": 139
+  },
+  {
+    "code": "O",
+    "name": "Dutch",
+    "vernacular": "Nederlands",
+    "locale": "nl",
+    "rtl": false,
+    "sign": false,
+    "meps": 6
+  },
+  {
+    "code": "JL",
+    "name": "Dyula",
+    "vernacular": "Dyula",
+    "locale": "dyu",
+    "rtl": false,
+    "sign": false,
+    "meps": 339
+  },
+  {
+    "code": "ED",
+    "name": "Edo",
+    "vernacular": "Edo",
+    "locale": "bin",
+    "rtl": false,
+    "sign": false,
+    "meps": 59
+  },
+  {
+    "code": "EF",
+    "name": "Efik",
+    "vernacular": "Efịk",
+    "locale": "efi",
+    "rtl": false,
+    "sign": false,
+    "meps": 60
+  },
+  {
+    "code": "EMB",
+    "name": "Emberá (Catío)",
+    "vernacular": "embera katio",
+    "locale": "cto",
+    "rtl": false,
+    "sign": false,
+    "meps": 648
+  },
+  {
+    "code": "EMP",
+    "name": "emp",
+    "vernacular": "emp",
+    "locale": "emp",
+    "rtl": false,
+    "sign": false,
+    "meps": 958
+  },
+  {
+    "code": "ST",
+    "name": "Estonian",
+    "vernacular": "eesti",
+    "locale": "et",
+    "rtl": false,
+    "sign": false,
+    "meps": 62
+  },
+  {
+    "code": "EW",
+    "name": "Ewe",
+    "vernacular": "Eʋegbe",
+    "locale": "ee",
+    "rtl": false,
+    "sign": false,
+    "meps": 63
+  },
+  {
+    "code": "EWN",
+    "name": "Ewondo",
+    "vernacular": "Ewondo",
+    "locale": "ewo",
+    "rtl": false,
+    "sign": false,
+    "meps": 1077
+  },
+  {
+    "code": "FGN",
+    "name": "Fang",
+    "vernacular": "Fang",
+    "locale": "fan",
+    "rtl": false,
+    "sign": false,
+    "meps": 997
+  },
+  {
+    "code": "FR",
+    "name": "Faroese",
+    "vernacular": "føroyskt",
+    "locale": "fo",
+    "rtl": false,
+    "sign": false,
+    "meps": 65
+  },
+  {
+    "code": "FN",
+    "name": "Fijian",
+    "vernacular": "vakaViti",
+    "locale": "fj",
+    "rtl": false,
+    "sign": false,
+    "meps": 66
+  },
+  {
+    "code": "FI",
+    "name": "Finnish",
+    "vernacular": "suomi",
+    "locale": "fi",
+    "rtl": false,
+    "sign": false,
+    "meps": 67
+  },
+  {
+    "code": "FO",
+    "name": "Fon",
+    "vernacular": "Fon",
+    "locale": "fon",
+    "rtl": false,
+    "sign": false,
+    "meps": 380
+  },
+  {
+    "code": "FF",
+    "name": "Frafra",
+    "vernacular": "Frafra",
+    "locale": "gur",
+    "rtl": false,
+    "sign": false,
+    "meps": 368
+  },
+  {
+    "code": "F",
+    "name": "French",
+    "vernacular": "Français",
+    "locale": "fr",
+    "rtl": false,
+    "sign": false,
+    "meps": 3
+  },
+  {
+    "code": "FD",
+    "name": "fub",
+    "vernacular": "fub",
+    "locale": "fub",
+    "rtl": false,
+    "sign": false,
+    "meps": 381
+  },
+  {
+    "code": "GA",
+    "name": "Ga",
+    "vernacular": "Ga",
+    "locale": "gaa",
+    "rtl": false,
+    "sign": false,
+    "meps": 68
+  },
+  {
+    "code": "GLC",
+    "name": "Galician",
+    "vernacular": "Galego",
+    "locale": "gl",
+    "rtl": false,
+    "sign": false,
+    "meps": 768
+  },
+  {
+    "code": "GRF",
+    "name": "Garifuna",
+    "vernacular": "Garifuna",
+    "locale": "cab",
+    "rtl": false,
+    "sign": false,
+    "meps": 594
+  },
+  {
+    "code": "GCR",
+    "name": "gcf",
+    "vernacular": "gcf",
+    "locale": "gcf",
+    "rtl": false,
+    "sign": false,
+    "meps": 919
+  },
+  {
+    "code": "GNC",
+    "name": "gcr",
+    "vernacular": "gcr",
+    "locale": "gcr",
+    "rtl": false,
+    "sign": false,
+    "meps": 920
+  },
+  {
+    "code": "GE",
+    "name": "Georgian",
+    "vernacular": "ქართული",
+    "locale": "ka",
+    "rtl": false,
+    "sign": false,
+    "meps": 271
+  },
+  {
+    "code": "X",
+    "name": "German",
+    "vernacular": "Deutsch",
+    "locale": "de",
+    "rtl": false,
+    "sign": false,
+    "meps": 2
+  },
+  {
+    "code": "GHM",
+    "name": "Ghomálá’",
+    "vernacular": "Bandjoun-Baham",
+    "locale": "bbj",
+    "rtl": false,
+    "sign": false,
+    "meps": 1013
+  },
+  {
+    "code": "GN",
+    "name": "gkn",
+    "vernacular": "gkn",
+    "locale": "gkn",
+    "rtl": false,
+    "sign": false,
+    "meps": 382
+  },
+  {
+    "code": "G",
+    "name": "Greek",
+    "vernacular": "Ελληνική",
+    "locale": "el",
+    "rtl": false,
+    "sign": false,
+    "meps": 72
+  },
+  {
+    "code": "GI",
+    "name": "Guarani",
+    "vernacular": "guarani",
+    "locale": "gug",
+    "rtl": false,
+    "sign": false,
+    "meps": 74
+  },
+  {
+    "code": "GHB",
+    "name": "guh",
+    "vernacular": "guh",
+    "locale": "guh",
+    "rtl": false,
+    "sign": false,
+    "meps": 773
+  },
+  {
+    "code": "GU",
+    "name": "Gujarati",
+    "vernacular": "ગુજરાતી",
+    "locale": "gu",
+    "rtl": false,
+    "sign": false,
+    "meps": 75
+  },
+  {
+    "code": "GBM",
+    "name": "gum",
+    "vernacular": "gum",
+    "locale": "gum",
+    "rtl": false,
+    "sign": false,
+    "meps": 960
+  },
+  {
+    "code": "EG",
+    "name": "Gun",
+    "vernacular": "Gungbe",
+    "locale": "guw",
+    "rtl": false,
+    "sign": false,
+    "meps": 76
+  },
+  {
+    "code": "GUR",
+    "name": "gxx",
+    "vernacular": "gxx",
+    "locale": "gxx",
+    "rtl": false,
+    "sign": false,
+    "meps": 699
+  },
+  {
+    "code": "CR",
+    "name": "Haitian Creole",
+    "vernacular": "Kreyòl ayisyen",
+    "locale": "ht",
+    "rtl": false,
+    "sign": false,
+    "meps": 51
+  },
+  {
+    "code": "CHH",
+    "name": "Hakka Chinese",
+    "vernacular": "Hakka Chinese",
+    "locale": "hak",
+    "rtl": false,
+    "sign": false,
+    "meps": 927
+  },
+  {
+    "code": "HMA",
+    "name": "Hamshen (Armenian)",
+    "vernacular": "համշեներեն (հայերեն)",
+    "locale": "hyw_x_hma",
+    "rtl": false,
+    "sign": false,
+    "meps": 1099
+  },
+  {
+    "code": "HMS",
+    "name": "Hamshen (Cyrillic)",
+    "vernacular": "һамшенерен (кирилица)",
+    "locale": "hyw_x_hms",
+    "rtl": false,
+    "sign": false,
+    "meps": 1090
+  },
+  {
+    "code": "HA",
+    "name": "Hausa",
+    "vernacular": "Hausa",
+    "locale": "ha",
+    "rtl": false,
+    "sign": false,
+    "meps": 79
+  },
+  {
+    "code": "HVU",
+    "name": "hav",
+    "vernacular": "hav",
+    "locale": "hav",
+    "rtl": false,
+    "sign": false,
+    "meps": 1157
+  },
+  {
+    "code": "Q",
+    "name": "Hebrew",
+    "vernacular": "עברית",
+    "locale": "he",
+    "rtl": true,
+    "sign": false,
+    "meps": 82
+  },
+  {
+    "code": "HR",
+    "name": "Herero",
+    "vernacular": "Otjiherero",
+    "locale": "hz",
+    "rtl": false,
+    "sign": false,
+    "meps": 83
+  },
+  {
+    "code": "HV",
+    "name": "Hiligaynon",
+    "vernacular": "Hiligaynon",
+    "locale": "hil",
+    "rtl": false,
+    "sign": false,
+    "meps": 84
+  },
+  {
+    "code": "HI",
+    "name": "Hindi",
+    "vernacular": "हिंदी",
+    "locale": "hi",
+    "rtl": false,
+    "sign": false,
+    "meps": 85
+  },
+  {
+    "code": "MO",
+    "name": "Hiri Motu",
+    "vernacular": "Hiri Motu",
+    "locale": "ho",
+    "rtl": false,
+    "sign": false,
+    "meps": 86
+  },
+  {
+    "code": "HM",
+    "name": "Hmong (White)",
+    "vernacular": "Hmoob Dawb",
+    "locale": "hmn",
+    "rtl": false,
+    "sign": false,
+    "meps": 297
+  },
+  {
+    "code": "HSV",
+    "name": "HSV",
+    "vernacular": "HSV",
+    "locale": "hus-x-hsv",
+    "rtl": false,
+    "sign": false,
+    "meps": 906
+  },
+  {
+    "code": "H",
+    "name": "Hungarian",
+    "vernacular": "magyar",
+    "locale": "hu",
+    "rtl": false,
+    "sign": false,
+    "meps": 89
+  },
+  {
+    "code": "HSK",
+    "name": "Hunsrik",
+    "vernacular": "Hunsrik",
+    "locale": "hrx",
+    "rtl": false,
+    "sign": false,
+    "meps": 826
+  },
+  {
+    "code": "HWP",
+    "name": "hwc",
+    "vernacular": "hwc",
+    "locale": "hwc",
+    "rtl": false,
+    "sign": false,
+    "meps": 1246
+  },
+  {
+    "code": "IA",
+    "name": "Iban",
+    "vernacular": "Iban",
+    "locale": "iba",
+    "rtl": false,
+    "sign": false,
+    "meps": 90
+  },
+  {
+    "code": "IG",
+    "name": "Ibanag",
+    "vernacular": "Ibanag",
+    "locale": "ibg",
+    "rtl": false,
+    "sign": false,
+    "meps": 91
+  },
+  {
+    "code": "IBI",
+    "name": "Ibinda",
+    "vernacular": "Ibinda",
+    "locale": "yom_x_ibi",
+    "rtl": false,
+    "sign": false,
+    "meps": 383
+  },
+  {
+    "code": "IC",
+    "name": "Icelandic",
+    "vernacular": "íslenska",
+    "locale": "is",
+    "rtl": false,
+    "sign": false,
+    "meps": 92
+  },
+  {
+    "code": "CRE",
+    "name": "icr",
+    "vernacular": "icr",
+    "locale": "icr",
+    "rtl": false,
+    "sign": false,
+    "meps": 956
+  },
+  {
+    "code": "ID",
+    "name": "idu",
+    "vernacular": "idu",
+    "locale": "idu",
+    "rtl": false,
+    "sign": false,
+    "meps": 93
+  },
+  {
+    "code": "EBA",
+    "name": "igb",
+    "vernacular": "igb",
+    "locale": "igb",
+    "rtl": false,
+    "sign": false,
+    "meps": 1136
+  },
+  {
+    "code": "IB",
+    "name": "Igbo",
+    "vernacular": "Igbo",
+    "locale": "ig",
+    "rtl": false,
+    "sign": false,
+    "meps": 96
+  },
+  {
+    "code": "IGE",
+    "name": "ige",
+    "vernacular": "ige",
+    "locale": "ige",
+    "rtl": false,
+    "sign": false,
+    "meps": 448
+  },
+  {
+    "code": "IJ",
+    "name": "ijc",
+    "vernacular": "ijc",
+    "locale": "ijc",
+    "rtl": false,
+    "sign": false,
+    "meps": 97
+  },
+  {
+    "code": "IL",
+    "name": "Iloko",
+    "vernacular": "Iloko",
+    "locale": "ilo",
+    "rtl": false,
+    "sign": false,
+    "meps": 98
+  },
+  {
+    "code": "IN",
+    "name": "Indonesian",
+    "vernacular": "Indonesia",
+    "locale": "id",
+    "rtl": false,
+    "sign": false,
+    "meps": 99
+  },
+  {
+    "code": "GC",
+    "name": "Irish",
+    "vernacular": "Gaeilge",
+    "locale": "ga",
+    "rtl": false,
+    "sign": false,
+    "meps": 101
+  },
+  {
+    "code": "IH",
+    "name": "ish",
+    "vernacular": "ish",
+    "locale": "ish",
+    "rtl": false,
+    "sign": false,
+    "meps": 384
+  },
+  {
+    "code": "IS",
+    "name": "Isoko",
+    "vernacular": "Isoko",
+    "locale": "iso",
+    "rtl": false,
+    "sign": false,
+    "meps": 103
+  },
+  {
+    "code": "I",
+    "name": "Italian",
+    "vernacular": "Italiano",
+    "locale": "it",
+    "rtl": false,
+    "sign": false,
+    "meps": 4
+  },
+  {
+    "code": "IT",
+    "name": "its",
+    "vernacular": "its",
+    "locale": "its",
+    "rtl": false,
+    "sign": false,
+    "meps": 104
+  },
+  {
+    "code": "J",
+    "name": "Japanese",
+    "vernacular": "日本語",
+    "locale": "ja",
+    "rtl": false,
+    "sign": false,
+    "meps": 7
+  },
+  {
+    "code": "JA",
+    "name": "Javanese",
+    "vernacular": "Jawa",
+    "locale": "jv",
+    "rtl": false,
+    "sign": false,
+    "meps": 106
+  },
+  {
+    "code": "JCR",
+    "name": "JCR",
+    "vernacular": "JCR",
+    "locale": "jam-x-jcr",
+    "rtl": false,
+    "sign": false,
+    "meps": 673
+  },
+  {
+    "code": "SHU",
+    "name": "jiv",
+    "vernacular": "jiv",
+    "locale": "jiv",
+    "rtl": false,
+    "sign": false,
+    "meps": 564
+  },
+  {
+    "code": "KBR",
+    "name": "Kabardin-Cherkess",
+    "vernacular": "адыгэбзэ",
+    "locale": "kbd",
+    "rtl": false,
+    "sign": false,
+    "meps": 348
+  },
+  {
+    "code": "KBV",
+    "name": "Kabuverdianu",
+    "vernacular": "Kabuverdianu",
+    "locale": "kea",
+    "rtl": false,
+    "sign": false,
+    "meps": 965
+  },
+  {
+    "code": "AH",
+    "name": "Kachin",
+    "vernacular": "Kachin",
+    "locale": "kac",
+    "rtl": false,
+    "sign": false,
+    "meps": 107
+  },
+  {
+    "code": "GL",
+    "name": "Kalaallisut",
+    "vernacular": "kalaallisut",
+    "locale": "kl",
+    "rtl": false,
+    "sign": false,
+    "meps": 73
+  },
+  {
+    "code": "KB",
+    "name": "Kamba",
+    "vernacular": "Kikamba",
+    "locale": "kam",
+    "rtl": false,
+    "sign": false,
+    "meps": 115
+  },
+  {
+    "code": "KA",
+    "name": "Kannada",
+    "vernacular": "ಕನ್ನಡ",
+    "locale": "kn",
+    "rtl": false,
+    "sign": false,
+    "meps": 110
+  },
+  {
+    "code": "KR",
+    "name": "Karen (S'gaw)",
+    "vernacular": "ကညီ(စှီၤ)ကျိာ်",
+    "locale": "ksw",
+    "rtl": false,
+    "sign": false,
+    "meps": 111
+  },
+  {
+    "code": "AZ",
+    "name": "Kazakh",
+    "vernacular": "қазақ",
+    "locale": "kk",
+    "rtl": false,
+    "sign": false,
+    "meps": 318
+  },
+  {
+    "code": "AZA",
+    "name": "Kazakh (Arabic)",
+    "vernacular": "قازاق ءتىلى (توتە)",
+    "locale": "kk-Arab",
+    "rtl": false,
+    "sign": false,
+    "meps": 661
+  },
+  {
+    "code": "KAB",
+    "name": "kbp",
+    "vernacular": "kbp",
+    "locale": "kbp",
+    "rtl": false,
+    "sign": false,
+    "meps": 305
+  },
+  {
+    "code": "GK",
+    "name": "Kekchi",
+    "vernacular": "q’eqchi’",
+    "locale": "kek",
+    "rtl": false,
+    "sign": false,
+    "meps": 269
+  },
+  {
+    "code": "KGL",
+    "name": "KGL",
+    "vernacular": "KGL",
+    "locale": "ktu-x-kgl",
+    "rtl": false,
+    "sign": false,
+    "meps": 780
+  },
+  {
+    "code": "KD",
+    "name": "Kikaonde",
+    "vernacular": "Kikaonde",
+    "locale": "kqn",
+    "rtl": false,
+    "sign": false,
+    "meps": 116
+  },
+  {
+    "code": "KG",
+    "name": "Kikongo",
+    "vernacular": "Kikongo",
+    "locale": "kwy",
+    "rtl": false,
+    "sign": false,
+    "meps": 117
+  },
+  {
+    "code": "KQ",
+    "name": "Kikuyu",
+    "vernacular": "Gĩkũyũ",
+    "locale": "ki",
+    "rtl": false,
+    "sign": false,
+    "meps": 118
+  },
+  {
+    "code": "KU",
+    "name": "Kiluba",
+    "vernacular": "Kiluba",
+    "locale": "lu",
+    "rtl": false,
+    "sign": false,
+    "meps": 119
+  },
+  {
+    "code": "KIM",
+    "name": "Kimbundu",
+    "vernacular": "Kimbundu",
+    "locale": "kmb",
+    "rtl": false,
+    "sign": false,
+    "meps": 275
+  },
+  {
+    "code": "YW",
+    "name": "Kinyarwanda",
+    "vernacular": "Ikinyarwanda",
+    "locale": "rw",
+    "rtl": false,
+    "sign": false,
+    "meps": 121
+  },
+  {
+    "code": "KZ",
+    "name": "Kirghiz",
+    "vernacular": "кыргыз",
+    "locale": "ky",
+    "rtl": false,
+    "sign": false,
+    "meps": 320
+  },
+  {
+    "code": "GB",
+    "name": "Kiribati",
+    "vernacular": "Kiribati",
+    "locale": "gil",
+    "rtl": false,
+    "sign": false,
+    "meps": 69
+  },
+  {
+    "code": "RU",
+    "name": "Kirundi",
+    "vernacular": "Ikirundi",
+    "locale": "run",
+    "rtl": false,
+    "sign": false,
+    "meps": 123
+  },
+  {
+    "code": "KI",
+    "name": "Kisi",
+    "vernacular": "Kisiei",
+    "locale": "kss",
+    "rtl": false,
+    "sign": false,
+    "meps": 124
+  },
+  {
+    "code": "KSN",
+    "name": "Kisonge",
+    "vernacular": "Kisongye",
+    "locale": "sop",
+    "rtl": false,
+    "sign": false,
+    "meps": 392
+  },
+  {
+    "code": "KIT",
+    "name": "KIT",
+    "vernacular": "KIT",
+    "locale": "ktu-x-kit",
+    "rtl": false,
+    "sign": false,
+    "meps": 370
+  },
+  {
+    "code": "MK",
+    "name": "Kongo",
+    "vernacular": "Kikongo (Rép. dém. du congo)",
+    "locale": "kg",
+    "rtl": false,
+    "sign": false,
+    "meps": 174
+  },
+  {
+    "code": "KT",
+    "name": "Konkani",
+    "vernacular": "कोंकणी",
+    "locale": "gom",
+    "rtl": false,
+    "sign": false,
+    "meps": 128
+  },
+  {
+    "code": "LHK",
+    "name": "koo",
+    "vernacular": "koo",
+    "locale": "koo",
+    "rtl": false,
+    "sign": false,
+    "meps": 429
+  },
+  {
+    "code": "KO",
+    "name": "Korean",
+    "vernacular": "한국어",
+    "locale": "ko",
+    "rtl": false,
+    "sign": false,
+    "meps": 129
+  },
+  {
+    "code": "OS",
+    "name": "Kosraean",
+    "vernacular": "Kosraean",
+    "locale": "kos",
+    "rtl": false,
+    "sign": false,
+    "meps": 130
+  },
+  {
+    "code": "CPC",
+    "name": "kpc",
+    "vernacular": "kpc",
+    "locale": "kpc",
+    "rtl": false,
+    "sign": false,
+    "meps": 647
+  },
+  {
+    "code": "KRI",
+    "name": "Krio",
+    "vernacular": "Krio",
+    "locale": "kri",
+    "rtl": false,
+    "sign": false,
+    "meps": 674
+  },
+  {
+    "code": "RDU",
+    "name": "Kurdish Kurmanji (Caucasus)",
+    "vernacular": "Kurdî Kurmancî (Kavkazûs)",
+    "locale": "kmr_x_rdu",
+    "rtl": false,
+    "sign": false,
+    "meps": 779
+  },
+  {
+    "code": "RDC",
+    "name": "Kurdish Kurmanji (Cyrillic)",
+    "vernacular": "К′öрди Кöрманщи (Кирили)",
+    "locale": "kmr_cyrl",
+    "rtl": false,
+    "sign": false,
+    "meps": 415
+  },
+  {
+    "code": "WG",
+    "name": "Kwangali",
+    "vernacular": "Rukwangali",
+    "locale": "kwn",
+    "rtl": false,
+    "sign": false,
+    "meps": 134
+  },
+  {
+    "code": "KY",
+    "name": "Kwanyama",
+    "vernacular": "Oshikwanyama",
+    "locale": "kj",
+    "rtl": false,
+    "sign": false,
+    "meps": 135
+  },
+  {
+    "code": "KKL",
+    "name": "kzn",
+    "vernacular": "kzn",
+    "locale": "kzn",
+    "rtl": false,
+    "sign": false,
+    "meps": 1185
+  },
+  {
+    "code": "QC",
+    "name": "Kʼicheʼ",
+    "vernacular": "Kʼicheʼ",
+    "locale": "quc",
+    "rtl": false,
+    "sign": false,
+    "meps": 293
+  },
+  {
+    "code": "LA",
+    "name": "Lao",
+    "vernacular": "ລາວ",
+    "locale": "lo",
+    "rtl": false,
+    "sign": false,
+    "meps": 138
+  },
+  {
+    "code": "LT",
+    "name": "Latvian",
+    "vernacular": "latviešu",
+    "locale": "lv",
+    "rtl": false,
+    "sign": false,
+    "meps": 285
+  },
+  {
+    "code": "LR",
+    "name": "ldi",
+    "vernacular": "ldi",
+    "locale": "ldi",
+    "rtl": false,
+    "sign": false,
+    "meps": 346
+  },
+  {
+    "code": "LND",
+    "name": "led",
+    "vernacular": "led",
+    "locale": "led",
+    "rtl": false,
+    "sign": false,
+    "meps": 758
+  },
+  {
+    "code": "LJ",
+    "name": "leh",
+    "vernacular": "leh",
+    "locale": "leh",
+    "rtl": false,
+    "sign": false,
+    "meps": 493
+  },
+  {
+    "code": "LAH",
+    "name": "lhu",
+    "vernacular": "lhu",
+    "locale": "lhu",
+    "rtl": false,
+    "sign": false,
+    "meps": 336
+  },
+  {
+    "code": "LI",
+    "name": "Lingala",
+    "vernacular": "Lingala",
+    "locale": "ln",
+    "rtl": false,
+    "sign": false,
+    "meps": 140
+  },
+  {
+    "code": "ELI",
+    "name": "lir",
+    "vernacular": "lir",
+    "locale": "lir",
+    "rtl": false,
+    "sign": false,
+    "meps": 438
+  },
+  {
+    "code": "L",
+    "name": "Lithuanian",
+    "vernacular": "lietuvių",
+    "locale": "lt",
+    "rtl": false,
+    "sign": false,
+    "meps": 141
+  },
+  {
+    "code": "LL",
+    "name": "lln",
+    "vernacular": "lln",
+    "locale": "lln",
+    "rtl": false,
+    "sign": false,
+    "meps": 559
+  },
+  {
+    "code": "LWX",
+    "name": "Low German",
+    "vernacular": "Plautdietsch",
+    "locale": "pdt",
+    "rtl": false,
+    "sign": false,
+    "meps": 595
+  },
+  {
+    "code": "LU",
+    "name": "Luganda",
+    "vernacular": "Luganda",
+    "locale": "lg",
+    "rtl": false,
+    "sign": false,
+    "meps": 144
+  },
+  {
+    "code": "LD",
+    "name": "Lunda",
+    "vernacular": "Lunda",
+    "locale": "lun",
+    "rtl": false,
+    "sign": false,
+    "meps": 272
+  },
+  {
+    "code": "LO",
+    "name": "Luo",
+    "vernacular": "Dholuo",
+    "locale": "luo",
+    "rtl": false,
+    "sign": false,
+    "meps": 151
+  },
+  {
+    "code": "LV",
+    "name": "Luvale",
+    "vernacular": "Luvale",
+    "locale": "lue",
+    "rtl": false,
+    "sign": false,
+    "meps": 153
+  },
+  {
+    "code": "LVA",
+    "name": "LVA",
+    "vernacular": "LVA",
+    "locale": "rmy-x-lva",
+    "rtl": false,
+    "sign": false,
+    "meps": 560
+  },
+  {
+    "code": "MC",
+    "name": "Macedonian",
+    "vernacular": "македонски",
+    "locale": "mk",
+    "rtl": false,
+    "sign": false,
+    "meps": 155
+  },
+  {
+    "code": "MAC",
+    "name": "Makhuwa",
+    "vernacular": "emakhuwa",
+    "locale": "vmw",
+    "rtl": false,
+    "sign": false,
+    "meps": 353
+  },
+  {
+    "code": "MWM",
+    "name": "Makhuwa-Meetto",
+    "vernacular": "Makua",
+    "locale": "mgh",
+    "rtl": false,
+    "sign": false,
+    "meps": 746
+  },
+  {
+    "code": "MG",
+    "name": "Malagasy",
+    "vernacular": "Malagasy",
+    "locale": "mg",
+    "rtl": false,
+    "sign": false,
+    "meps": 157
+  },
+  {
+    "code": "ML",
+    "name": "Malay",
+    "vernacular": "Melayu",
+    "locale": "ms",
+    "rtl": false,
+    "sign": false,
+    "meps": 158
+  },
+  {
+    "code": "MY",
+    "name": "Malayalam",
+    "vernacular": "മലയാളം",
+    "locale": "ml",
+    "rtl": false,
+    "sign": false,
+    "meps": 159
+  },
+  {
+    "code": "MT",
+    "name": "Maltese",
+    "vernacular": "Malti",
+    "locale": "mt",
+    "rtl": false,
+    "sign": false,
+    "meps": 160
+  },
+  {
+    "code": "MZ",
+    "name": "Mam",
+    "vernacular": "mam",
+    "locale": "mam",
+    "rtl": false,
+    "sign": false,
+    "meps": 286
+  },
+  {
+    "code": "MWL",
+    "name": "Mambwe-Lungu",
+    "vernacular": "Cimambwe-Lungu",
+    "locale": "mgr",
+    "rtl": false,
+    "sign": false,
+    "meps": 680
+  },
+  {
+    "code": "MPD",
+    "name": "Mapudungun",
+    "vernacular": "mapudungun",
+    "locale": "arn",
+    "rtl": false,
+    "sign": false,
+    "meps": 649
+  },
+  {
+    "code": "MR",
+    "name": "Marathi",
+    "vernacular": "मराठी",
+    "locale": "mr",
+    "rtl": false,
+    "sign": false,
+    "meps": 166
+  },
+  {
+    "code": "MAR",
+    "name": "Mari",
+    "vernacular": "Mari",
+    "locale": "mhr",
+    "rtl": false,
+    "sign": false,
+    "meps": 331
+  },
+  {
+    "code": "MH",
+    "name": "Marshallese",
+    "vernacular": "Marshallese",
+    "locale": "mh",
+    "rtl": false,
+    "sign": false,
+    "meps": 169
+  },
+  {
+    "code": "CE",
+    "name": "Mauritian Creole",
+    "vernacular": "Kreol Morisien",
+    "locale": "mfe",
+    "rtl": false,
+    "sign": false,
+    "meps": 171
+  },
+  {
+    "code": "MAY",
+    "name": "Maya",
+    "vernacular": "maaya",
+    "locale": "yua",
+    "rtl": false,
+    "sign": false,
+    "meps": 417
+  },
+  {
+    "code": "MAZ",
+    "name": "Mazatec (Huautla)",
+    "vernacular": "énná",
+    "locale": "mau",
+    "rtl": false,
+    "sign": false,
+    "meps": 401
+  },
+  {
+    "code": "MBD",
+    "name": "mck",
+    "vernacular": "mck",
+    "locale": "mck",
+    "rtl": false,
+    "sign": false,
+    "meps": 700
+  },
+  {
+    "code": "MX",
+    "name": "mco",
+    "vernacular": "mco",
+    "locale": "mco",
+    "rtl": false,
+    "sign": false,
+    "meps": 431
+  },
+  {
+    "code": "MKA",
+    "name": "mcp",
+    "vernacular": "mcp",
+    "locale": "mcp",
+    "rtl": false,
+    "sign": false,
+    "meps": 1078
+  },
+  {
+    "code": "DU",
+    "name": "Medumba",
+    "vernacular": "Bangangté",
+    "locale": "byv",
+    "rtl": false,
+    "sign": false,
+    "meps": 288
+  },
+  {
+    "code": "UU",
+    "name": "Meru",
+    "vernacular": "Kĩmĩrũ",
+    "locale": "mer",
+    "rtl": false,
+    "sign": false,
+    "meps": 173
+  },
+  {
+    "code": "MTA",
+    "name": "Metaʼ",
+    "vernacular": "metaʼ",
+    "locale": "mgo",
+    "rtl": false,
+    "sign": false,
+    "meps": 1119
+  },
+  {
+    "code": "MNO",
+    "name": "mev",
+    "vernacular": "mev",
+    "locale": "mev",
+    "rtl": false,
+    "sign": false,
+    "meps": 909
+  },
+  {
+    "code": "MGL",
+    "name": "Mingrelian",
+    "vernacular": "მარგალური",
+    "locale": "xmf",
+    "rtl": false,
+    "sign": false,
+    "meps": 843
+  },
+  {
+    "code": "MIS",
+    "name": "miq",
+    "vernacular": "miq",
+    "locale": "miq",
+    "rtl": false,
+    "sign": false,
+    "meps": 317
+  },
+  {
+    "code": "MXG",
+    "name": "Mixtec (Guerrero)",
+    "vernacular": "tu’un sâví",
+    "locale": "mxv",
+    "rtl": false,
+    "sign": false,
+    "meps": 536
+  },
+  {
+    "code": "LS",
+    "name": "Mizo",
+    "vernacular": "Mizo",
+    "locale": "lus",
+    "rtl": false,
+    "sign": false,
+    "meps": 152
+  },
+  {
+    "code": "MYW",
+    "name": "mny",
+    "vernacular": "mny",
+    "locale": "mny",
+    "rtl": false,
+    "sign": false,
+    "meps": 772
+  },
+  {
+    "code": "KHA",
+    "name": "Mongolian",
+    "vernacular": "монгол",
+    "locale": "mn",
+    "rtl": false,
+    "sign": false,
+    "meps": 330
+  },
+  {
+    "code": "MM",
+    "name": "Mossi",
+    "vernacular": "Mossi",
+    "locale": "mos",
+    "rtl": false,
+    "sign": false,
+    "meps": 175
+  },
+  {
+    "code": "MTC",
+    "name": "MTC",
+    "vernacular": "MTC",
+    "locale": "gcf-x-mtc",
+    "rtl": false,
+    "sign": false,
+    "meps": 999
+  },
+  {
+    "code": "SAR",
+    "name": "mwm",
+    "vernacular": "mwm",
+    "locale": "mwm",
+    "rtl": false,
+    "sign": false,
+    "meps": 804
+  },
+  {
+    "code": "BU",
+    "name": "Myanmar",
+    "vernacular": "မြန်မာ",
+    "locale": "my",
+    "rtl": false,
+    "sign": false,
+    "meps": 37
+  },
+  {
+    "code": "NHC",
+    "name": "Nahuatl (Central)",
+    "vernacular": "náhuatl del centro",
+    "locale": "ncx",
+    "rtl": false,
+    "sign": false,
+    "meps": 609
+  },
+  {
+    "code": "NHG",
+    "name": "Nahuatl (Guerrero)",
+    "vernacular": "náhuatl de guerrero",
+    "locale": "ngu",
+    "rtl": false,
+    "sign": false,
+    "meps": 484
+  },
+  {
+    "code": "NHH",
+    "name": "Nahuatl (Huasteca)",
+    "vernacular": "náhuatl de la huasteca",
+    "locale": "nch",
+    "rtl": false,
+    "sign": false,
+    "meps": 540
+  },
+  {
+    "code": "NHT",
+    "name": "Nahuatl (Northern Puebla)",
+    "vernacular": "náhuatl del norte de Puebla",
+    "locale": "ncj",
+    "rtl": false,
+    "sign": false,
+    "meps": 443
+  },
+  {
+    "code": "NV",
+    "name": "Navajo",
+    "vernacular": "Diné Bizaad",
+    "locale": "nv",
+    "rtl": false,
+    "sign": false,
+    "meps": 310
+  },
+  {
+    "code": "NDA",
+    "name": "ndc",
+    "vernacular": "ndc",
+    "locale": "ndc",
+    "rtl": false,
+    "sign": false,
+    "meps": 486
+  },
+  {
+    "code": "NBL",
+    "name": "Ndebele",
+    "vernacular": "IsiNdebele",
+    "locale": "nr",
+    "rtl": false,
+    "sign": false,
+    "meps": 608
+  },
+  {
+    "code": "NBZ",
+    "name": "Ndebele (Zimbabwe)",
+    "vernacular": "Ndebele (Zimbabwe)",
+    "locale": "nd",
+    "rtl": false,
+    "sign": false,
+    "meps": 668
+  },
+  {
+    "code": "OD",
+    "name": "Ndonga",
+    "vernacular": "Oshindonga",
+    "locale": "ng",
+    "rtl": false,
+    "sign": false,
+    "meps": 178
+  },
+  {
+    "code": "RE",
+    "name": "nen",
+    "vernacular": "nen",
+    "locale": "nen",
+    "rtl": false,
+    "sign": false,
+    "meps": 167
+  },
+  {
+    "code": "NP",
+    "name": "Nepali",
+    "vernacular": "नेपाली",
+    "locale": "ne",
+    "rtl": false,
+    "sign": false,
+    "meps": 180
+  },
+  {
+    "code": "NGB",
+    "name": "Ngabere",
+    "vernacular": "ngäbere",
+    "locale": "gym",
+    "rtl": false,
+    "sign": false,
+    "meps": 643
+  },
+  {
+    "code": "NG",
+    "name": "Ngambay",
+    "vernacular": "Ngambay",
+    "locale": "sba",
+    "rtl": false,
+    "sign": false,
+    "meps": 289
+  },
+  {
+    "code": "NGL",
+    "name": "Ngangela",
+    "vernacular": "Ngangela",
+    "locale": "nba",
+    "rtl": false,
+    "sign": false,
+    "meps": 620
+  },
+  {
+    "code": "NGN",
+    "name": "ngb",
+    "vernacular": "ngb",
+    "locale": "ngb",
+    "rtl": false,
+    "sign": false,
+    "meps": 783
+  },
+  {
+    "code": "NMB",
+    "name": "Ngiemboon",
+    "vernacular": "Ngiemboon",
+    "locale": "nnh",
+    "rtl": false,
+    "sign": false,
+    "meps": 1023
+  },
+  {
+    "code": "LE",
+    "name": "ngl",
+    "vernacular": "ngl",
+    "locale": "ngl",
+    "rtl": false,
+    "sign": false,
+    "meps": 352
+  },
+  {
+    "code": "NI",
+    "name": "Nias",
+    "vernacular": "Nias",
+    "locale": "nia",
+    "rtl": false,
+    "sign": false,
+    "meps": 182
+  },
+  {
+    "code": "NGP",
+    "name": "Nigerian Pidgin",
+    "vernacular": "Nigerian Pidgin",
+    "locale": "pcm",
+    "rtl": false,
+    "sign": false,
+    "meps": 930
+  },
+  {
+    "code": "DK",
+    "name": "nij",
+    "vernacular": "nij",
+    "locale": "nij",
+    "rtl": false,
+    "sign": false,
+    "meps": 55
+  },
+  {
+    "code": "NN",
+    "name": "Niuean",
+    "vernacular": "Niuean",
+    "locale": "niu",
+    "rtl": false,
+    "sign": false,
+    "meps": 183
+  },
+  {
+    "code": "NKN",
+    "name": "NKN",
+    "vernacular": "NKN",
+    "locale": "nyy-x-nkn",
+    "rtl": false,
+    "sign": false,
+    "meps": 908
+  },
+  {
+    "code": "KIN",
+    "name": "nnb",
+    "vernacular": "nnb",
+    "locale": "nnb",
+    "rtl": false,
+    "sign": false,
+    "meps": 369
+  },
+  {
+    "code": "N",
+    "name": "Norwegian",
+    "vernacular": "Norsk",
+    "locale": "no",
+    "rtl": false,
+    "sign": false,
+    "meps": 184
+  },
+  {
+    "code": "NSM",
+    "name": "nse (Mozambique)",
+    "vernacular": "nse (Mozambique)",
+    "locale": "nse-mz",
+    "rtl": false,
+    "sign": false,
+    "meps": 1238
+  },
+  {
+    "code": "NEN",
+    "name": "Nsenga (Zambia)",
+    "vernacular": "Cinsenga",
+    "locale": "nse",
+    "rtl": false,
+    "sign": false,
+    "meps": 720
+  },
+  {
+    "code": "SGO",
+    "name": "nsx",
+    "vernacular": "nsx",
+    "locale": "nsx",
+    "rtl": false,
+    "sign": false,
+    "meps": 1284
+  },
+  {
+    "code": "NK",
+    "name": "Nyaneka",
+    "vernacular": "Nyaneka",
+    "locale": "nyk",
+    "rtl": false,
+    "sign": false,
+    "meps": 409
+  },
+  {
+    "code": "RR",
+    "name": "Nyankole",
+    "vernacular": "Runyankore",
+    "locale": "nyn",
+    "rtl": false,
+    "sign": false,
+    "meps": 206
+  },
+  {
+    "code": "NYU",
+    "name": "nyu",
+    "vernacular": "nyu",
+    "locale": "nyu",
+    "rtl": false,
+    "sign": false,
+    "meps": 710
+  },
+  {
+    "code": "NZ",
+    "name": "Nzima",
+    "vernacular": "Nzima",
+    "locale": "nzi",
+    "rtl": false,
+    "sign": false,
+    "meps": 188
+  },
+  {
+    "code": "OBL",
+    "name": "Obolo",
+    "vernacular": "Obolo",
+    "locale": "ann",
+    "rtl": false,
+    "sign": false,
+    "meps": 931
+  },
+  {
+    "code": "OI",
+    "name": "Odia",
+    "vernacular": "ଓଡ଼ିଆ",
+    "locale": "or",
+    "rtl": false,
+    "sign": false,
+    "meps": 26
+  },
+  {
+    "code": "OG",
+    "name": "ogo",
+    "vernacular": "ogo",
+    "locale": "ogo",
+    "rtl": false,
+    "sign": false,
+    "meps": 189
+  },
+  {
+    "code": "OKP",
+    "name": "oke",
+    "vernacular": "oke",
+    "locale": "oke",
+    "rtl": false,
+    "sign": false,
+    "meps": 562
+  },
+  {
+    "code": "OA",
+    "name": "Oromo",
+    "vernacular": "Oromoo",
+    "locale": "om",
+    "rtl": false,
+    "sign": false,
+    "meps": 273
+  },
+  {
+    "code": "OSS",
+    "name": "Ossetian",
+    "vernacular": "ирон",
+    "locale": "os",
+    "rtl": false,
+    "sign": false,
+    "meps": 343
+  },
+  {
+    "code": "OT",
+    "name": "Otetela",
+    "vernacular": "Ɔtɛtɛla",
+    "locale": "tll",
+    "rtl": false,
+    "sign": false,
+    "meps": 191
+  },
+  {
+    "code": "OTM",
+    "name": "Otomi (Mezquital Valley)",
+    "vernacular": "Ñañu",
+    "locale": "ote",
+    "rtl": false,
+    "sign": false,
+    "meps": 543
+  },
+  {
+    "code": "PU",
+    "name": "Palauan",
+    "vernacular": "Palauan",
+    "locale": "pau",
+    "rtl": false,
+    "sign": false,
+    "meps": 192
+  },
+  {
+    "code": "PN",
+    "name": "Pangasinan",
+    "vernacular": "Pangasinan",
+    "locale": "pag",
+    "rtl": false,
+    "sign": false,
+    "meps": 194
+  },
+  {
+    "code": "PA",
+    "name": "Papiamento (Curaçao)",
+    "vernacular": "Papiamentu (Kòrsou)",
+    "locale": "pap",
+    "rtl": false,
+    "sign": false,
+    "meps": 195
+  },
+  {
+    "code": "KIP",
+    "name": "pem",
+    "vernacular": "pem",
+    "locale": "pem",
+    "rtl": false,
+    "sign": false,
+    "meps": 374
+  },
+  {
+    "code": "XPA",
+    "name": "Pennsylvania German",
+    "vernacular": "Pennsylvania German",
+    "locale": "pdc",
+    "rtl": false,
+    "sign": false,
+    "meps": 820
+  },
+  {
+    "code": "PR",
+    "name": "Persian",
+    "vernacular": "فارسی",
+    "locale": "fa",
+    "rtl": true,
+    "sign": false,
+    "meps": 197
+  },
+  {
+    "code": "PHM",
+    "name": "phm",
+    "vernacular": "phm",
+    "locale": "phm",
+    "rtl": false,
+    "sign": false,
+    "meps": 1183
+  },
+  {
+    "code": "PHN",
+    "name": "PHN",
+    "vernacular": "PHN",
+    "locale": "arn-x-phn",
+    "rtl": false,
+    "sign": false,
+    "meps": 981
+  },
+  {
+    "code": "PCM",
+    "name": "Pidgin (Cameroon)",
+    "vernacular": "Pidgin for Cameroon",
+    "locale": "wes",
+    "rtl": false,
+    "sign": false,
+    "meps": 969
+  },
+  {
+    "code": "PGW",
+    "name": "Pidgin (West Africa)",
+    "vernacular": "Pidgin (West Africa)",
+    "locale": "wes_x_pgw",
+    "rtl": false,
+    "sign": false,
+    "meps": 1132
+  },
+  {
+    "code": "PQM",
+    "name": "poh",
+    "vernacular": "poh",
+    "locale": "poh",
+    "rtl": false,
+    "sign": false,
+    "meps": 841
+  },
+  {
+    "code": "PP",
+    "name": "Pohnpeian",
+    "vernacular": "Pohnpeian",
+    "locale": "pon",
+    "rtl": false,
+    "sign": false,
+    "meps": 199
+  },
+  {
+    "code": "P",
+    "name": "Polish",
+    "vernacular": "polski",
+    "locale": "pl",
+    "rtl": false,
+    "sign": false,
+    "meps": 198
+  },
+  {
+    "code": "T",
+    "name": "Portuguese (Brazil)",
+    "vernacular": "Português (Brasil)",
+    "locale": "pt",
+    "rtl": false,
+    "sign": false,
+    "meps": 5
+  },
+  {
+    "code": "TPO",
+    "name": "Portuguese (Portugal)",
+    "vernacular": "Português (Portugal)",
+    "locale": "pt_pt",
+    "rtl": false,
+    "sign": false,
+    "meps": 785
+  },
+  {
+    "code": "PJ",
+    "name": "Punjabi",
+    "vernacular": "ਪੰਜਾਬੀ",
+    "locale": "pa",
+    "rtl": false,
+    "sign": false,
+    "meps": 200
+  },
+  {
+    "code": "PJN",
+    "name": "Punjabi (Shahmukhi)",
+    "vernacular": "پنجابی (شاہ مُکھی)",
+    "locale": "pnb",
+    "rtl": true,
+    "sign": false,
+    "meps": 364
+  },
+  {
+    "code": "QUN",
+    "name": "Quechua (Ancash)",
+    "vernacular": "Quechua (Ancash)",
+    "locale": "que",
+    "rtl": false,
+    "sign": false,
+    "meps": 494
+  },
+  {
+    "code": "QUA",
+    "name": "Quechua (Ayacucho)",
+    "vernacular": "Quechua (Ayacucho)",
+    "locale": "quy",
+    "rtl": false,
+    "sign": false,
+    "meps": 449
+  },
+  {
+    "code": "QUB",
+    "name": "Quechua (Bolivia)",
+    "vernacular": "Quechua (Bolivia)",
+    "locale": "qu",
+    "rtl": false,
+    "sign": false,
+    "meps": 421
+  },
+  {
+    "code": "QU",
+    "name": "Quechua (Cuzco)",
+    "vernacular": "quechua (Cusco)",
+    "locale": "quz",
+    "rtl": false,
+    "sign": false,
+    "meps": 292
+  },
+  {
+    "code": "QUL",
+    "name": "Quechua (Huallaga Huánuco)",
+    "vernacular": "Quechua de Huánuco (Huallaga)",
+    "locale": "qub",
+    "rtl": false,
+    "sign": false,
+    "meps": 828
+  },
+  {
+    "code": "QIC",
+    "name": "Quichua (Chimborazo)",
+    "vernacular": "quichua (chimborazo)",
+    "locale": "qug",
+    "rtl": false,
+    "sign": false,
+    "meps": 726
+  },
+  {
+    "code": "QII",
+    "name": "Quichua (Imbabura)",
+    "vernacular": "quichua (imbabura)",
+    "locale": "qvi",
+    "rtl": false,
+    "sign": false,
+    "meps": 727
+  },
+  {
+    "code": "QIT",
+    "name": "quw",
+    "vernacular": "quw",
+    "locale": "quw",
+    "rtl": false,
+    "sign": false,
+    "meps": 729
+  },
+  {
+    "code": "QIP",
+    "name": "qvz",
+    "vernacular": "qvz",
+    "locale": "qvz",
+    "rtl": false,
+    "sign": false,
+    "meps": 728
+  },
+  {
+    "code": "RA",
+    "name": "Rarotongan",
+    "vernacular": "Rarotongan",
+    "locale": "rar",
+    "rtl": false,
+    "sign": false,
+    "meps": 201
+  },
+  {
+    "code": "RCR",
+    "name": "rcf",
+    "vernacular": "rcf",
+    "locale": "rcf",
+    "rtl": false,
+    "sign": false,
+    "meps": 399
+  },
+  {
+    "code": "RD",
+    "name": "RD",
+    "vernacular": "RD",
+    "locale": "kmr-x-rd",
+    "rtl": false,
+    "sign": false,
+    "meps": 298
+  },
+  {
+    "code": "RMB",
+    "name": "RMB",
+    "vernacular": "RMB",
+    "locale": "rmn-x-rmb",
+    "rtl": false,
+    "sign": false,
+    "meps": 701
+  },
+  {
+    "code": "RMS",
+    "name": "rmc (Slovakia)",
+    "vernacular": "rmc (Slovakia)",
+    "locale": "rmc-sk",
+    "rtl": false,
+    "sign": false,
+    "meps": 482
+  },
+  {
+    "code": "RME",
+    "name": "RME",
+    "vernacular": "RME",
+    "locale": "rmn-x-rme",
+    "rtl": false,
+    "sign": false,
+    "meps": 1001
+  },
+  {
+    "code": "RMT",
+    "name": "rml",
+    "vernacular": "rml",
+    "locale": "rml",
+    "rtl": false,
+    "sign": false,
+    "meps": 947
+  },
+  {
+    "code": "RMX",
+    "name": "rmo",
+    "vernacular": "rmo",
+    "locale": "rmo",
+    "rtl": false,
+    "sign": false,
+    "meps": 1032
+  },
+  {
+    "code": "RN",
+    "name": "rng",
+    "vernacular": "rng",
+    "locale": "rng",
+    "rtl": false,
+    "sign": false,
+    "meps": 204
+  },
+  {
+    "code": "M",
+    "name": "Romanian",
+    "vernacular": "Română",
+    "locale": "ro",
+    "rtl": false,
+    "sign": false,
+    "meps": 202
+  },
+  {
+    "code": "RMR",
+    "name": "Romany",
+    "vernacular": "Romany",
+    "locale": "rmy",
+    "rtl": false,
+    "sign": false,
+    "meps": 911
+  },
+  {
+    "code": "RM",
+    "name": "Romany (Macedonia)",
+    "vernacular": "romane (Makedonija)",
+    "locale": "rmn_x_rm",
+    "rtl": false,
+    "sign": false,
+    "meps": 314
+  },
+  {
+    "code": "RMC",
+    "name": "Romany (Macedonia) Cyrillic",
+    "vernacular": "романе (Македонија) кирилица",
+    "locale": "rmn_cyrl",
+    "rtl": false,
+    "sign": false,
+    "meps": 862
+  },
+  {
+    "code": "RMG",
+    "name": "Romany (Southern Greece)",
+    "vernacular": "Ρομανί (Νότια Ελλάδα)",
+    "locale": "rmn_x_rmg",
+    "rtl": false,
+    "sign": false,
+    "meps": 743
+  },
+  {
+    "code": "RMV",
+    "name": "Romany (Vlax, Russia)",
+    "vernacular": "романи (влахитско, Россия)",
+    "locale": "rmy_x_rmv",
+    "rtl": false,
+    "sign": false,
+    "meps": 1025
+  },
+  {
+    "code": "U",
+    "name": "Russian",
+    "vernacular": "русский",
+    "locale": "ru",
+    "rtl": false,
+    "sign": false,
+    "meps": 207
+  },
+  {
+    "code": "SM",
+    "name": "Samoan",
+    "vernacular": "Faa-Samoa",
+    "locale": "sm",
+    "rtl": false,
+    "sign": false,
+    "meps": 211
+  },
+  {
+    "code": "SG",
+    "name": "Sango",
+    "vernacular": "Sango",
+    "locale": "sg",
+    "rtl": false,
+    "sign": false,
+    "meps": 212
+  },
+  {
+    "code": "SRM",
+    "name": "Saramaccan",
+    "vernacular": "Saamakatöngö",
+    "locale": "srm",
+    "rtl": false,
+    "sign": false,
+    "meps": 600
+  },
+  {
+    "code": "SEN",
+    "name": "Sena",
+    "vernacular": "sena",
+    "locale": "seh",
+    "rtl": false,
+    "sign": false,
+    "meps": 355
+  },
+  {
+    "code": "SE",
+    "name": "Sepedi",
+    "vernacular": "Sepedi",
+    "locale": "nso",
+    "rtl": false,
+    "sign": false,
+    "meps": 213
+  },
+  {
+    "code": "SPL",
+    "name": "Sepulana",
+    "vernacular": "Sepulana",
+    "locale": "nso_x_spl",
+    "rtl": false,
+    "sign": false,
+    "meps": 916
+  },
+  {
+    "code": "SB",
+    "name": "Serbian (Cyrillic)",
+    "vernacular": "српски (ћирилица)",
+    "locale": "sr_cyrl",
+    "rtl": false,
+    "sign": false,
+    "meps": 214
+  },
+  {
+    "code": "SBO",
+    "name": "Serbian (Roman)",
+    "vernacular": "srpski (latinica)",
+    "locale": "sr_latn",
+    "rtl": false,
+    "sign": false,
+    "meps": 388
+  },
+  {
+    "code": "SU",
+    "name": "Sesotho (Lesotho)",
+    "vernacular": "Sesotho (Lesotho)",
+    "locale": "st",
+    "rtl": false,
+    "sign": false,
+    "meps": 216
+  },
+  {
+    "code": "SSA",
+    "name": "Sesotho (South Africa)",
+    "vernacular": "Sesotho (South Africa)",
+    "locale": "st_za",
+    "rtl": false,
+    "sign": false,
+    "meps": 1016
+  },
+  {
+    "code": "TN",
+    "name": "Setswana",
+    "vernacular": "Setswana",
+    "locale": "tn",
+    "rtl": false,
+    "sign": false,
+    "meps": 248
+  },
+  {
+    "code": "SC",
+    "name": "Seychelles Creole",
+    "vernacular": "Kreol Seselwa",
+    "locale": "crs",
+    "rtl": false,
+    "sign": false,
+    "meps": 217
+  },
+  {
+    "code": "CA",
+    "name": "Shona",
+    "vernacular": "Shona",
+    "locale": "sn",
+    "rtl": false,
+    "sign": false,
+    "meps": 218
+  },
+  {
+    "code": "MSH",
+    "name": "shr",
+    "vernacular": "shr",
+    "locale": "shr",
+    "rtl": false,
+    "sign": false,
+    "meps": 390
+  },
+  {
+    "code": "DM",
+    "name": "Sidamo",
+    "vernacular": "Sidamo",
+    "locale": "sid",
+    "rtl": false,
+    "sign": false,
+    "meps": 295
+  },
+  {
+    "code": "SK",
+    "name": "Silozi",
+    "vernacular": "Silozi",
+    "locale": "loz",
+    "rtl": false,
+    "sign": false,
+    "meps": 219
+  },
+  {
+    "code": "SN",
+    "name": "Sinhala",
+    "vernacular": "සිංහල",
+    "locale": "si",
+    "rtl": false,
+    "sign": false,
+    "meps": 220
+  },
+  {
+    "code": "V",
+    "name": "Slovak",
+    "vernacular": "slovenčina",
+    "locale": "sk",
+    "rtl": false,
+    "sign": false,
+    "meps": 221
+  },
+  {
+    "code": "SV",
+    "name": "Slovenian",
+    "vernacular": "slovenščina",
+    "locale": "sl",
+    "rtl": false,
+    "sign": false,
+    "meps": 222
+  },
+  {
+    "code": "SGM",
+    "name": "soe",
+    "vernacular": "soe",
+    "locale": "soe",
+    "rtl": false,
+    "sign": false,
+    "meps": 761
+  },
+  {
+    "code": "SP",
+    "name": "Solomon Islands Pidgin",
+    "vernacular": "Solomon Islands Pidgin",
+    "locale": "pis",
+    "rtl": false,
+    "sign": false,
+    "meps": 223
+  },
+  {
+    "code": "S",
+    "name": "Spanish",
+    "vernacular": "español",
+    "locale": "es",
+    "rtl": false,
+    "sign": false,
+    "meps": 1
+  },
+  {
+    "code": "SR",
+    "name": "Sranantongo",
+    "vernacular": "Sranantongo",
+    "locale": "srn",
+    "rtl": false,
+    "sign": false,
+    "meps": 225
+  },
+  {
+    "code": "SD",
+    "name": "Sunda",
+    "vernacular": "Sunda",
+    "locale": "su",
+    "rtl": false,
+    "sign": false,
+    "meps": 227
+  },
+  {
+    "code": "SW",
+    "name": "Swahili",
+    "vernacular": "Kiswahili",
+    "locale": "sw",
+    "rtl": false,
+    "sign": false,
+    "meps": 228
+  },
+  {
+    "code": "ZS",
+    "name": "Swahili (Congo)",
+    "vernacular": "Kiswahili (Congo)",
+    "locale": "swc",
+    "rtl": false,
+    "sign": false,
+    "meps": 229
+  },
+  {
+    "code": "SWI",
+    "name": "Swati",
+    "vernacular": "SiSwati",
+    "locale": "ss",
+    "rtl": false,
+    "sign": false,
+    "meps": 610
+  },
+  {
+    "code": "Z",
+    "name": "Swedish",
+    "vernacular": "Svenska",
+    "locale": "sv",
+    "rtl": false,
+    "sign": false,
+    "meps": 230
+  },
+  {
+    "code": "SWK",
+    "name": "SWK",
+    "vernacular": "SWK",
+    "locale": "swc-x-swk",
+    "rtl": false,
+    "sign": false,
+    "meps": 1422
+  },
+  {
+    "code": "SGR",
+    "name": "sxn",
+    "vernacular": "sxn",
+    "locale": "sxn",
+    "rtl": false,
+    "sign": false,
+    "meps": 814
+  },
+  {
+    "code": "TG",
+    "name": "Tagalog",
+    "vernacular": "Tagalog",
+    "locale": "tl",
+    "rtl": false,
+    "sign": false,
+    "meps": 231
+  },
+  {
+    "code": "TH",
+    "name": "Tahitian",
+    "vernacular": "Tahiti",
+    "locale": "ty",
+    "rtl": false,
+    "sign": false,
+    "meps": 232
+  },
+  {
+    "code": "TAL",
+    "name": "Talian",
+    "vernacular": "Talian",
+    "locale": "vec",
+    "rtl": false,
+    "sign": false,
+    "meps": 827
+  },
+  {
+    "code": "TL",
+    "name": "Tamil",
+    "vernacular": "தமிழ்",
+    "locale": "ta",
+    "rtl": false,
+    "sign": false,
+    "meps": 234
+  },
+  {
+    "code": "TBW",
+    "name": "tap",
+    "vernacular": "tap",
+    "locale": "tap",
+    "rtl": false,
+    "sign": false,
+    "meps": 984
+  },
+  {
+    "code": "TRH",
+    "name": "tar",
+    "vernacular": "tar",
+    "locale": "tar",
+    "rtl": false,
+    "sign": false,
+    "meps": 445
+  },
+  {
+    "code": "TRS",
+    "name": "Tarascan",
+    "vernacular": "Purépecha",
+    "locale": "tsz",
+    "rtl": false,
+    "sign": false,
+    "meps": 446
+  },
+  {
+    "code": "TAT",
+    "name": "Tatar",
+    "vernacular": "татар",
+    "locale": "tt",
+    "rtl": false,
+    "sign": false,
+    "meps": 307
+  },
+  {
+    "code": "TCN",
+    "name": "tca",
+    "vernacular": "tca",
+    "locale": "tca",
+    "rtl": false,
+    "sign": false,
+    "meps": 733
+  },
+  {
+    "code": "TU",
+    "name": "Telugu",
+    "vernacular": "తెలుగు",
+    "locale": "te",
+    "rtl": false,
+    "sign": false,
+    "meps": 236
+  },
+  {
+    "code": "TTP",
+    "name": "Tetun Dili",
+    "vernacular": "Tetun Dili",
+    "locale": "tdt",
+    "rtl": false,
+    "sign": false,
+    "meps": 440
+  },
+  {
+    "code": "SI",
+    "name": "Thai",
+    "vernacular": "ไทย",
+    "locale": "th",
+    "rtl": false,
+    "sign": false,
+    "meps": 237
+  },
+  {
+    "code": "TI",
+    "name": "Tigrinya",
+    "vernacular": "ትግርኛ",
+    "locale": "ti",
+    "rtl": false,
+    "sign": false,
+    "meps": 240
+  },
+  {
+    "code": "TV",
+    "name": "Tiv",
+    "vernacular": "Tiv",
+    "locale": "tiv",
+    "rtl": false,
+    "sign": false,
+    "meps": 241
+  },
+  {
+    "code": "TLN",
+    "name": "Tlapanec",
+    "vernacular": "me̱ʼpha̱a̱",
+    "locale": "tcf",
+    "rtl": false,
+    "sign": false,
+    "meps": 485
+  },
+  {
+    "code": "GTN",
+    "name": "toh",
+    "vernacular": "toh",
+    "locale": "toh",
+    "rtl": false,
+    "sign": false,
+    "meps": 690
+  },
+  {
+    "code": "CGW",
+    "name": "toi (Zimbabwe)",
+    "vernacular": "toi (Zimbabwe)",
+    "locale": "toi-zw",
+    "rtl": false,
+    "sign": false,
+    "meps": 766
+  },
+  {
+    "code": "TJO",
+    "name": "Tojolabal",
+    "vernacular": "tojol-abʼal",
+    "locale": "toj",
+    "rtl": false,
+    "sign": false,
+    "meps": 432
+  },
+  {
+    "code": "MP",
+    "name": "Tok Pisin",
+    "vernacular": "Tok Pisin",
+    "locale": "tpi",
+    "rtl": false,
+    "sign": false,
+    "meps": 181
+  },
+  {
+    "code": "TO",
+    "name": "Tongan",
+    "vernacular": "Faka-Tonga",
+    "locale": "to",
+    "rtl": false,
+    "sign": false,
+    "meps": 244
+  },
+  {
+    "code": "TOT",
+    "name": "Totonac",
+    "vernacular": "totonaco",
+    "locale": "top",
+    "rtl": false,
+    "sign": false,
+    "meps": 425
+  },
+  {
+    "code": "AW",
+    "name": "tsc",
+    "vernacular": "tsc",
+    "locale": "tsc",
+    "rtl": false,
+    "sign": false,
+    "meps": 296
+  },
+  {
+    "code": "SH",
+    "name": "Tshiluba",
+    "vernacular": "Tshiluba",
+    "locale": "lua",
+    "rtl": false,
+    "sign": false,
+    "meps": 246
+  },
+  {
+    "code": "TS",
+    "name": "Tsonga",
+    "vernacular": "Xitsonga",
+    "locale": "ts",
+    "rtl": false,
+    "sign": false,
+    "meps": 247
+  },
+  {
+    "code": "CGM",
+    "name": "Tsonga (Mozambique)",
+    "vernacular": "Tsonga (Mozambique)",
+    "locale": "tso-MZ",
+    "rtl": false,
+    "sign": false,
+    "meps": 996
+  },
+  {
+    "code": "RT",
+    "name": "ttj",
+    "vernacular": "ttj",
+    "locale": "ttj",
+    "rtl": false,
+    "sign": false,
+    "meps": 208
+  },
+  {
+    "code": "TPR",
+    "name": "tui",
+    "vernacular": "tui",
+    "locale": "tui",
+    "rtl": false,
+    "sign": false,
+    "meps": 702
+  },
+  {
+    "code": "TK",
+    "name": "Turkish",
+    "vernacular": "Türkçe",
+    "locale": "tr",
+    "rtl": false,
+    "sign": false,
+    "meps": 250
+  },
+  {
+    "code": "TMR",
+    "name": "Turkmen",
+    "vernacular": "türkmen",
+    "locale": "tk",
+    "rtl": false,
+    "sign": false,
+    "meps": 858
+  },
+  {
+    "code": "VL",
+    "name": "Tuvaluan",
+    "vernacular": "Tuvalu",
+    "locale": "tvl",
+    "rtl": false,
+    "sign": false,
+    "meps": 251
+  },
+  {
+    "code": "VI",
+    "name": "Tuvinian",
+    "vernacular": "Тыва",
+    "locale": "tyv",
+    "rtl": false,
+    "sign": false,
+    "meps": 362
+  },
+  {
+    "code": "TW",
+    "name": "Twi",
+    "vernacular": "Twi",
+    "locale": "tw",
+    "rtl": false,
+    "sign": false,
+    "meps": 252
+  },
+  {
+    "code": "TEW",
+    "name": "twx",
+    "vernacular": "twx",
+    "locale": "twx",
+    "rtl": false,
+    "sign": false,
+    "meps": 883
+  },
+  {
+    "code": "TZE",
+    "name": "Tzeltal",
+    "vernacular": "tseltal",
+    "locale": "tzh",
+    "rtl": false,
+    "sign": false,
+    "meps": 403
+  },
+  {
+    "code": "TZO",
+    "name": "Tzotzil",
+    "vernacular": "tsotsil",
+    "locale": "tzo",
+    "rtl": false,
+    "sign": false,
+    "meps": 404
+  },
+  {
+    "code": "UM",
+    "name": "Udmurt",
+    "vernacular": "Udmurt",
+    "locale": "udm",
+    "rtl": false,
+    "sign": false,
+    "meps": 405
+  },
+  {
+    "code": "K",
+    "name": "Ukrainian",
+    "vernacular": "українська",
+    "locale": "uk",
+    "rtl": false,
+    "sign": false,
+    "meps": 253
+  },
+  {
+    "code": "UB",
+    "name": "Umbundu",
+    "vernacular": "Umbundu",
+    "locale": "umb",
+    "rtl": false,
+    "sign": false,
+    "meps": 254
+  },
+  {
+    "code": "UD",
+    "name": "Urdu",
+    "vernacular": "اُردو",
+    "locale": "ur",
+    "rtl": true,
+    "sign": false,
+    "meps": 255
+  },
+  {
+    "code": "UR",
+    "name": "Urhobo",
+    "vernacular": "Urhobo",
+    "locale": "urh",
+    "rtl": false,
+    "sign": false,
+    "meps": 256
+  },
+  {
+    "code": "DR",
+    "name": "Uruund",
+    "vernacular": "Uruund",
+    "locale": "rnd",
+    "rtl": false,
+    "sign": false,
+    "meps": 358
+  },
+  {
+    "code": "UZ",
+    "name": "Uzbek",
+    "vernacular": "ўзбекча",
+    "locale": "uz_cyrl",
+    "rtl": false,
+    "sign": false,
+    "meps": 357
+  },
+  {
+    "code": "VLC",
+    "name": "Valencian",
+    "vernacular": "valencià",
+    "locale": "ca_x_vlc",
+    "rtl": false,
+    "sign": false,
+    "meps": 769
+  },
+  {
+    "code": "VE",
+    "name": "Venda",
+    "vernacular": "Luvenda",
+    "locale": "ve",
+    "rtl": false,
+    "sign": false,
+    "meps": 257
+  },
+  {
+    "code": "VT",
+    "name": "Vietnamese",
+    "vernacular": "Việt",
+    "locale": "vi",
+    "rtl": false,
+    "sign": false,
+    "meps": 258
+  },
+  {
+    "code": "MHS",
+    "name": "vmk",
+    "vernacular": "vmk",
+    "locale": "vmk",
+    "rtl": false,
+    "sign": false,
+    "meps": 941
+  },
+  {
+    "code": "WA",
+    "name": "Wallisian",
+    "vernacular": "Faka'uvea",
+    "locale": "wls",
+    "rtl": false,
+    "sign": false,
+    "meps": 259
+  },
+  {
+    "code": "SA",
+    "name": "Waray-Waray",
+    "vernacular": "Waray-Waray",
+    "locale": "war",
+    "rtl": false,
+    "sign": false,
+    "meps": 209
+  },
+  {
+    "code": "WY",
+    "name": "Wayuu",
+    "vernacular": "Wayuu",
+    "locale": "guc",
+    "rtl": false,
+    "sign": false,
+    "meps": 412
+  },
+  {
+    "code": "W",
+    "name": "Welsh",
+    "vernacular": "Cymraeg",
+    "locale": "cy",
+    "rtl": false,
+    "sign": false,
+    "meps": 260
+  },
+  {
+    "code": "WL",
+    "name": "Wolaytta",
+    "vernacular": "Wolaytta",
+    "locale": "wal",
+    "rtl": false,
+    "sign": false,
+    "meps": 316
+  },
+  {
+    "code": "WO",
+    "name": "Wolof",
+    "vernacular": "Wolof",
+    "locale": "wo",
+    "rtl": false,
+    "sign": false,
+    "meps": 261
+  },
+  {
+    "code": "XV",
+    "name": "xav",
+    "vernacular": "xav",
+    "locale": "xav",
+    "rtl": false,
+    "sign": false,
+    "meps": 505
+  },
+  {
+    "code": "XO",
+    "name": "Xhosa",
+    "vernacular": "IsiXhosa",
+    "locale": "xh",
+    "rtl": false,
+    "sign": false,
+    "meps": 262
+  },
+  {
+    "code": "MHM",
+    "name": "xmc",
+    "vernacular": "xmc",
+    "locale": "xmc",
+    "rtl": false,
+    "sign": false,
+    "meps": 940
+  },
+  {
+    "code": "YK",
+    "name": "Yakut",
+    "vernacular": "саха тыла",
+    "locale": "sah",
+    "rtl": false,
+    "sign": false,
+    "meps": 329
+  },
+  {
+    "code": "YA",
+    "name": "Yao",
+    "vernacular": "Yao",
+    "locale": "yao",
+    "rtl": false,
+    "sign": false,
+    "meps": 263
+  },
+  {
+    "code": "YP",
+    "name": "Yapese",
+    "vernacular": "Yapese",
+    "locale": "yap",
+    "rtl": false,
+    "sign": false,
+    "meps": 264
+  },
+  {
+    "code": "BM",
+    "name": "Yemba",
+    "vernacular": "Dschang",
+    "locale": "ybb",
+    "rtl": false,
+    "sign": false,
+    "meps": 20
+  },
+  {
+    "code": "YMB",
+    "name": "YMB",
+    "vernacular": "YMB",
+    "locale": "yom-x-ymb",
+    "rtl": false,
+    "sign": false,
+    "meps": 764
+  },
+  {
+    "code": "YR",
+    "name": "Yoruba",
+    "vernacular": "Yorùbá",
+    "locale": "yo",
+    "rtl": false,
+    "sign": false,
+    "meps": 267
+  },
+  {
+    "code": "YKP",
+    "name": "yup",
+    "vernacular": "yup",
+    "locale": "yup",
+    "rtl": false,
+    "sign": false,
+    "meps": 778
+  },
+  {
+    "code": "ZPI",
+    "name": "Zapotec",
+    "vernacular": "Zapotec",
+    "locale": "zai",
+    "rtl": false,
+    "sign": false,
+    "meps": 435
+  },
+  {
+    "code": "ZN",
+    "name": "zne",
+    "vernacular": "zne",
+    "locale": "zne",
+    "rtl": false,
+    "sign": false,
+    "meps": 196
+  },
+  {
+    "code": "ZU",
+    "name": "Zulu",
+    "vernacular": "IsiZulu",
+    "locale": "zu",
+    "rtl": false,
+    "sign": false,
+    "meps": 268
+  }
+]

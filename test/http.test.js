@@ -1,0 +1,196 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, describe, it } from "node:test";
+import { createApp } from "../server/index.js";
+import { readPlaylist } from "../server/playlist.js";
+import { lockoutMs } from "../server/store.js";
+
+const images = readFileSync(new URL("./fixtures/Image_Only.jwlplaylist", import.meta.url));
+const song49 = readFileSync(new URL("./fixtures/Video_and_Image_song49.jwlplaylist", import.meta.url));
+const cover = readFileSync(new URL("./fixtures/song77-cover.jpg", import.meta.url));
+
+const songs = [
+  { track: 49, title: "49. Making Jehovah's Heart Glad", duration: 111.572, ticks: 1115720000, length: "1:51" },
+  { track: 77, title: "77. Light in a Darkened World", duration: 162.935, ticks: 1629350000, length: "2:42" },
+];
+
+function catalog() {
+  return {
+    language(code) {
+      return code === "E" ? { code: "E", meps: 0, name: "English" } : null;
+    },
+    async list() { return songs; },
+    async get(_code, track) {
+      const song = songs.find((item) => item.track === Number(track));
+      if (!song) {
+        const error = new Error(`Song ${track} isn't in the songbook for this language.`);
+        error.status = 404;
+        throw error;
+      }
+      return song;
+    },
+    async cover() { return cover; },
+  };
+}
+
+describe("http", () => {
+  let server;
+  let base;
+  let dataDir;
+  let cookie = "";
+
+  before(async () => {
+    dataDir = mkdtempSync(join(tmpdir(), "jwtransit-http-"));
+    server = createApp({ dataDir, catalog: catalog() });
+    await server.store.ready();
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    base = `http://127.0.0.1:${server.address().port}`;
+  });
+
+  after(() => {
+    server.close();
+    rmSync(dataDir, { recursive: true, force: true });
+  });
+
+  async function request(path, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (cookie) headers.Cookie = cookie;
+    const response = await fetch(base + path, { ...options, headers });
+    const next = response.headers.getSetCookie?.() || [];
+    for (const item of next) {
+      const pair = item.split(";")[0];
+      if (pair.startsWith("jwtransit=")) cookie = pair;
+    }
+    const type = response.headers.get("content-type") || "";
+    const body = type.includes("json") ? await response.json() : Buffer.from(await response.arrayBuffer());
+    return { status: response.status, body, headers: response.headers };
+  }
+
+  it("serves the home page and keeps the PIN off", async () => {
+    const page = await request("/");
+    assert.equal(page.status, 200);
+    assert.match(page.body.toString(), /JWTransit/);
+    const status = await request("/api/auth/status");
+    assert.equal(status.body.pinRequired, false);
+    assert.equal(status.body.authenticated, true);
+    const settings = await request("/api/settings");
+    assert.equal(settings.body.language, "E");
+    assert.equal(settings.body.pinEnabled, false);
+  });
+
+  it("uploads fixtures, edits a song, renames, and caps the recent list at 12", async () => {
+    const first = await upload(images);
+    assert.equal(first.body.playlist.name, "Image Only");
+    assert.equal(first.body.playlist.imageCount, 2);
+    assert.equal(first.body.playlist.videoCount, 0);
+    assert.equal(first.body.playlist.items.length, 2);
+
+    const second = await upload(song49);
+    assert.equal(second.body.playlist.videoCount, 1);
+    assert.equal(second.body.playlist.imageCount, 2);
+    assert.equal(second.body.playlist.items[0].label, "49. Making Jehovah's Heart Glad");
+    const thumb = await request(second.body.playlist.items[0].thumbUrl);
+    assert.equal(thumb.status, 200);
+    assert.ok(thumb.body.length > 100);
+
+    const saved = await request(`/api/playlists/${second.body.playlist.id}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ track: 77, name: "Kingdom Hall" }),
+    });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.playlist.name, "Kingdom Hall");
+    assert.equal(saved.body.playlist.items[0].label, "77. Light in a Darkened World");
+    assert.equal(saved.body.playlist.videoCount, 1);
+
+    const downloaded = await request(`/api/playlists/${second.body.playlist.id}/file`);
+    assert.equal(downloaded.status, 200);
+    assert.match(downloaded.headers.get("content-disposition"), /Kingdom_Hall\.jwlplaylist/);
+    const view = readPlaylist(downloaded.body);
+    assert.equal(view.items[0].track, 77);
+    assert.equal(view.items[0].baseDurationTicks, 1629350000);
+    assert.equal(view.items[0].mepsLanguage, 0);
+    assert.equal(view.manifestHash, readPlaylist(song49).manifestHash);
+
+    const added = await request(`/api/playlists/${first.body.playlist.id}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ track: 77 }),
+    });
+    assert.equal(added.body.playlist.items[0].track, 77);
+    assert.equal(added.body.playlist.items[1].position, 1);
+    assert.equal(added.body.playlist.imageCount, 2);
+
+    for (let i = 0; i < 11; i += 1) await upload(images);
+    const list = await request("/api/playlists");
+    assert.equal(list.body.playlists.length, 12);
+    const ids = list.body.playlists.map((playlist) => playlist.id);
+    assert.equal(ids.includes(first.body.playlist.id), false);
+  });
+
+  it("requires the PIN only after it is turned on, and locks repeated misses", async () => {
+    assert.equal(lockoutMs(4), 0);
+    assert.equal(lockoutMs(5), 30_000);
+    assert.equal(lockoutMs(6), 60_000);
+
+    const enabled = await request("/api/pin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "enable", pin: "1234" }),
+    });
+    assert.equal(enabled.status, 200);
+    assert.equal(enabled.body.pinEnabled, true);
+    cookie = "";
+    const blocked = await request("/api/playlists");
+    assert.equal(blocked.status, 401);
+    assert.equal(blocked.body.pinRequired, true);
+
+    const wrong = await request("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin: "0000" }),
+    });
+    assert.equal(wrong.status, 401);
+
+    const right = await request("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin: "1234" }),
+    });
+    assert.equal(right.status, 200);
+    const again = await request("/api/playlists");
+    assert.equal(again.status, 200);
+
+    await request("/api/auth/logout", { method: "POST" });
+    for (let i = 0; i < 5; i += 1) {
+      await request("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: "9999" }),
+      });
+    }
+    const locked = await request("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin: "1234" }),
+    });
+    assert.equal(locked.status, 429);
+    assert.ok(locked.body.retryAfter >= 1);
+  });
+
+  async function upload(bytes) {
+    const boundary = "jwtransit";
+    const body = Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="playlist.jwlplaylist"\r\nContent-Type: application/octet-stream\r\n\r\n`),
+      bytes,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+    return request("/api/playlists", {
+      method: "POST",
+      headers: { "Content-Type": `multipart/form-data; boundary=${boundary}` },
+      body,
+    });
+  }
+});
