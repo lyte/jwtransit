@@ -1,0 +1,18 @@
+{
+  "name": "jwtransit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Upload a JW Library playlist at home, set its song or name, and download it at the Kingdom Hall.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --experimental-sqlite server/index.js",
+    "test": "node --experimental-sqlite --test test/*.test.js"
+  },
+  "dependencies": {
+    "busboy": "^1.6.0",
+    "fflate": "^0.8.2"
+  }
+}
