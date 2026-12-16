@@ -170,6 +170,17 @@ async function api(req, res, ctx, settings, method, path) {
     return;
   }
 
+  const media = path.match(/^\/api\/playlists\/([^/]+)\/media\/([^/]+)$/);
+  if (method === "GET" && media) {
+    const bytes = await ctx.store.getMedia(media[1], media[2]);
+    if (!bytes) {
+      sendJson(res, 404, { error: "That image is missing." });
+      return;
+    }
+    sendBytes(res, 200, "image/jpeg", bytes, "private, max-age=3600");
+    return;
+  }
+
   const thumb = path.match(/^\/api\/playlists\/([^/]+)\/thumbs\/([^/]+)$/);
   if (method === "GET" && thumb) {
     const bytes = await ctx.store.getThumb(thumb[1], thumb[2]);
@@ -236,6 +247,9 @@ function present(meta) {
       track: item.track,
       thumbUrl: item.thumbFile
         ? `/api/playlists/${meta.id}/thumbs/${encodeURIComponent(item.thumbFile)}`
+        : null,
+      fullUrl: (item.imageFile || item.thumbFile)
+        ? `/api/playlists/${meta.id}/media/${encodeURIComponent(item.imageFile || item.thumbFile)}`
         : null,
     })),
   };

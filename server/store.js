@@ -90,6 +90,23 @@ export class Store {
     });
   }
 
+  async getMedia(id, name) {
+    return this.lock(async () => {
+      const safe = safeThumb(name);
+      if (!safe) return null;
+      const meta = await this.#readMeta(id);
+      const allowed = new Set();
+      for (const item of meta.items || []) {
+        if (item.thumbFile) allowed.add(item.thumbFile);
+        if (item.imageFile) allowed.add(item.imageFile);
+      }
+      if (!allowed.has(safe)) return null;
+      const files = readZip(await readFile(join(this.playlistDir, id, "playlist.jwlplaylist")));
+      const data = files[safe];
+      return data ? Buffer.from(data) : null;
+    });
+  }
+
   async deletePlaylist(id) {
     return this.lock(async () => {
       await this.#readMeta(id);
@@ -157,6 +174,7 @@ function metaFrom(id, info, createdAt, updatedAt) {
       position: item.position,
       track: item.track,
       thumbFile: safeThumb(item.thumbFile),
+      imageFile: safeThumb(item.imageFile),
     })),
   };
 }
