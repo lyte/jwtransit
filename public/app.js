@@ -74,11 +74,6 @@ function applyTheme() {
   const theme = resolveTheme(state.theme);
   document.documentElement.dataset.theme = theme;
   themeMeta?.setAttribute("content", theme === "dark" ? "#6672C9" : "#3F4C9A");
-  const iconHref = theme === "dark" ? "/icons/icon-dark-32.png" : "/icons/icon-32.png";
-  document.querySelectorAll('link[rel="icon"]').forEach((link) => {
-    link.media = "";
-    link.href = iconHref;
-  });
 }
 
 function needsLogin() {
@@ -158,8 +153,7 @@ function header() {
   return `<header class="hdr">
     ${back ? `<button type="button" class="icon-btn back" data-action="back" aria-label="Back">${icon.back}</button>` : ""}
     <div class="logo-wrap">
-      <img class="logo-light" src="/logo-light.svg" alt="JWTransit" />
-      <img class="logo-dark" src="/logo-dark.svg" alt="" />
+      <img class="logo" src="/logo.svg" alt="JWTransit" />
     </div>
     ${gear}
   </header>`;

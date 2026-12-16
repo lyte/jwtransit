@@ -1,5 +1,5 @@
-const SHELL = "jwtransit-shell-v1";
-const FILES = ["/", "/style.css", "/app.js", "/logo-light.svg", "/logo-dark.svg", "/manifest.webmanifest"];
+const SHELL = "jwtransit-shell-v2";
+const FILES = ["/", "/style.css", "/app.js", "/logo.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
