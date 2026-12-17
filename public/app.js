@@ -37,6 +37,8 @@ const state = {
   busy: false,
   error: "",
   booted: false,
+  viewer: null,
+  viewerReturn: "",
 };
 
 function esc(value) {
@@ -159,15 +161,22 @@ function header() {
   </header>`;
 }
 
-function thumbs(items) {
+function thumbs(items, scope) {
   if (!items.length) return "";
-  return `<div class="items">${items.map((item) => `
-    <div class="item">
-      ${item.thumbUrl
-        ? `<div class="thumb"><img src="${esc(item.thumbUrl)}" alt=""></div>`
-        : `<div class="thumb fallback">${esc(item.label)}</div>`}
-      <div class="lbl">${esc(item.label)}</div>
-    </div>`).join("")}</div>`;
+  return `<div class="items">${items.map((item, index) => {
+    const full = item.fullUrl || item.thumbUrl;
+    const thumbId = `thumb-${scope}-${item.id}-${index}`;
+    const picture = item.thumbUrl
+      ? `<span class="thumb"><img src="${esc(item.thumbUrl)}" alt=""></span>`
+      : `<span class="thumb fallback">${esc(item.label)}</span>`;
+    if (!full) {
+      return `<div class="item">${picture}<div class="lbl">${esc(item.label)}</div></div>`;
+    }
+    return `<button type="button" class="item thumb-open" id="${esc(thumbId)}" data-action="view-image" data-full="${esc(full)}" data-label="${esc(item.label)}" data-return="${esc(thumbId)}" aria-label="View ${esc(item.label)}">
+      ${picture}
+      <span class="lbl">${esc(item.label)}</span>
+    </button>`;
+  }).join("")}</div>`;
 }
 
 function iconSet(playlist) {
@@ -193,7 +202,7 @@ function home() {
       <div class="grow"><div class="name">${esc(current.name)}</div><div class="counts">${esc(current.counts)}</div></div>
       ${iconSet(current)}
     </div>
-    ${thumbs(current.items)}
+    ${thumbs(current.items, current.id)}
   </article>` : "";
   const list = recent.length ? `<div class="sec"><h2>Recent playlists</h2><div class="note">Keeps the last 12</div></div>
     <div class="list">${recent.map((playlist) => `<div class="lrow">
@@ -220,7 +229,7 @@ function sheetHtml() {
       <div class="stitle">Edit playlist</div>
       <div class="sname" id="sheet-title">${esc(sheet.name)}</div>
       <div class="counts">${esc(counts)}</div>
-      ${thumbs(sheet.items)}
+      ${thumbs(sheet.items, `edit-${sheet.id}`)}
       <div class="pair">
         <button type="button" class="btn" data-action="add-song">ADD SONG</button>
         <button type="button" class="btn" data-action="rename">RENAME</button>
@@ -352,6 +361,55 @@ function dialogHtml() {
   </dialog>`;
 }
 
+function viewerHtml() {
+  const viewer = state.viewer;
+  if (!viewer) return "";
+  return `<div class="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+    <button type="button" class="viewer-backdrop" data-action="close-viewer" aria-label="Close"></button>
+    <div class="viewer-window">
+      <button type="button" class="viewer-close" data-action="close-viewer" aria-label="Close">${icon.close}</button>
+      <p id="viewer-title" class="visually-hidden">${esc(viewer.label)}</p>
+      <div class="viewer-stage">
+        <p class="viewer-loading">Loading…</p>
+        <img class="viewer-photo" alt="${esc(viewer.label)}" src="${esc(viewer.src)}" />
+      </div>
+    </div>
+  </div>`;
+}
+
+function bindViewer() {
+  const img = document.querySelector(".viewer-photo");
+  if (!img) return;
+  const ready = () => {
+    img.classList.add("ready");
+    document.querySelector(".viewer-loading")?.remove();
+  };
+  const failed = () => {
+    const note = document.querySelector(".viewer-loading");
+    if (note) note.textContent = "The image could not be loaded.";
+  };
+  img.addEventListener("load", ready);
+  img.addEventListener("error", failed);
+  if (img.complete && img.naturalWidth) ready();
+  document.querySelector(".viewer-close")?.focus();
+}
+
+function openViewer(button) {
+  const src = button.dataset.full;
+  if (!src) return;
+  state.viewerReturn = button.dataset.return || button.id;
+  state.viewer = { src, label: button.dataset.label || "Image" };
+  render();
+}
+
+function closeViewer() {
+  const back = state.viewerReturn;
+  state.viewer = null;
+  state.viewerReturn = "";
+  render();
+  if (back) document.getElementById(back)?.focus();
+}
+
 function render() {
   applyTheme();
   const login = needsLogin();
@@ -360,7 +418,9 @@ function render() {
   else if (state.view === "settings") body = settingsView();
   else if (state.view === "songs") body = songsView();
   else body = home() + sheetHtml();
-  app.innerHTML = header() + body + (login ? "" : dialogHtml());
+  app.innerHTML = header() + body + (login ? "" : dialogHtml() + viewerHtml());
+  document.body.classList.toggle("viewer-open", Boolean(state.viewer) && !login);
+  bindViewer();
   const dialog = app.querySelector("dialog");
   if (dialog) {
     dialog.showModal();
@@ -490,6 +550,7 @@ function useSong() {
     kind: "video",
     track: song.track,
     thumbUrl: `/api/covers/${song.track}`,
+    fullUrl: `/api/covers/${song.track}`,
   };
   const index = sheet.items.findIndex((item) => item.track != null);
   if (index >= 0) sheet.items[index] = { ...sheet.items[index], ...next };
@@ -686,6 +747,11 @@ function wire() {
       state.view = "pin";
       render();
     }
+    if (action === "view-image") {
+      event.preventDefault();
+      openViewer(target);
+    }
+    if (action === "close-viewer") closeViewer();
     if (action === "digit") pressDigit(target.dataset.digit);
     if (action === "digit-del") {
       state.pin = state.pin.slice(0, -1);
@@ -742,6 +808,10 @@ function wire() {
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      if (state.viewer) {
+        closeViewer();
+        return;
+      }
       if (state.dialog) state.dialog = null;
       else if (state.sheet && state.view === "home") state.sheet = null;
       else if (state.view !== "home" && !needsLogin()) state.view = "home";

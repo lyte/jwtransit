@@ -94,6 +94,13 @@ describe("http", () => {
     const thumb = await request(second.body.playlist.items[0].thumbUrl);
     assert.equal(thumb.status, 200);
     assert.ok(thumb.body.length > 100);
+    const picture = second.body.playlist.items.find((item) => item.kind === "image");
+    assert.ok(picture.fullUrl);
+    assert.notEqual(picture.fullUrl, picture.thumbUrl);
+    const full = await request(picture.fullUrl);
+    const small = await request(picture.thumbUrl);
+    assert.equal(full.status, 200);
+    assert.ok(full.body.length > small.body.length);
 
     const saved = await request(`/api/playlists/${second.body.playlist.id}`, {
       method: "POST",
@@ -135,6 +142,10 @@ describe("http", () => {
     assert.equal(lockoutMs(5), 30_000);
     assert.equal(lockoutMs(6), 60_000);
 
+    const listed = await request("/api/playlists");
+    const fullUrl = listed.body.playlists.flatMap((playlist) => playlist.items).find((item) => item.fullUrl)?.fullUrl;
+    assert.ok(fullUrl);
+
     const enabled = await request("/api/pin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -146,6 +157,8 @@ describe("http", () => {
     const blocked = await request("/api/playlists");
     assert.equal(blocked.status, 401);
     assert.equal(blocked.body.pinRequired, true);
+    const blockedImage = await request(fullUrl);
+    assert.equal(blockedImage.status, 401);
 
     const wrong = await request("/api/auth/login", {
       method: "POST",
@@ -162,6 +175,9 @@ describe("http", () => {
     assert.equal(right.status, 200);
     const again = await request("/api/playlists");
     assert.equal(again.status, 200);
+    const opened = await request(fullUrl);
+    assert.equal(opened.status, 200);
+    assert.ok(opened.body.length > 100);
 
     await request("/api/auth/logout", { method: "POST" });
     for (let i = 0; i < 5; i += 1) {
