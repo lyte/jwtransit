@@ -137,6 +137,75 @@ describe("http", () => {
     assert.equal(ids.includes(first.body.playlist.id), false);
   });
 
+  it("creates image-only and song playlists, then rejects bad drafts", async () => {
+    const files = (await import("../server/playlist.js")).readZip(images);
+    const firstImage = Buffer.from(files["314C8194-3CA7-4043-A67C-B09F6D8EB544.jpg"]);
+    const secondImage = Buffer.from(files["F624E4E9-84AC-4E76-B9EA-4BB86CCCE20B.jpg"]);
+
+    const only = await create({
+      name: "Created images",
+      images: [
+        { name: "one.jpg", bytes: firstImage, type: "image/jpeg" },
+        { name: "two.jpg", bytes: secondImage, type: "image/jpeg" },
+      ],
+    });
+    assert.equal(only.status, 201);
+    assert.equal(only.body.playlist.name, "Created images");
+    assert.equal(only.body.playlist.fileName, "Created_images.jwlplaylist");
+    assert.equal(only.body.playlist.imageCount, 2);
+    assert.equal(only.body.playlist.videoCount, 0);
+    assert.deepEqual(only.body.playlist.items.map((item) => item.label), ["one.jpg", "two.jpg"]);
+    const listed = await request("/api/playlists");
+    assert.equal(listed.body.playlists[0].id, only.body.playlist.id);
+    const downloaded = await request(`/api/playlists/${only.body.playlist.id}/file`);
+    const view = readPlaylist(downloaded.body);
+    assert.equal(view.name, "Created images");
+    assert.equal(view.imageCount, 2);
+    const thumb = await request(only.body.playlist.items[0].thumbUrl);
+    assert.equal(thumb.status, 200);
+    assert.ok(thumb.body.length > 100);
+
+    const mixed = await create({
+      name: "Song and pictures",
+      track: 77,
+      images: [
+        { name: "two.jpg", bytes: secondImage, type: "image/jpeg" },
+        { name: "one.jpg", bytes: firstImage, type: "image/jpeg" },
+      ],
+    });
+    assert.equal(mixed.status, 201);
+    assert.equal(mixed.body.playlist.videoCount, 1);
+    assert.equal(mixed.body.playlist.imageCount, 2);
+    assert.equal(mixed.body.playlist.items[0].label, "77. Light in a Darkened World");
+    assert.equal(mixed.body.playlist.items[0].track, 77);
+    assert.deepEqual(mixed.body.playlist.items.slice(1).map((item) => item.label), ["two.jpg", "one.jpg"]);
+    const mixedFile = await request(`/api/playlists/${mixed.body.playlist.id}/file`);
+    const mixedView = readPlaylist(mixedFile.body);
+    assert.equal(mixedView.items[0].position, 0);
+    assert.equal(mixedView.items[1].label, "two.jpg");
+    assert.equal(mixedView.items[2].label, "one.jpg");
+    assert.equal(mixedView.items[1].position, 1);
+
+    const missing = await create({ name: "", images: [{ name: "one.jpg", bytes: firstImage, type: "image/jpeg" }] });
+    assert.equal(missing.status, 400);
+    assert.match(missing.body.error, /playlist name/);
+
+    const empty = await create({ name: "Nothing here" });
+    assert.equal(empty.status, 400);
+    assert.match(empty.body.error, /song or at least one image/);
+
+    const huge = Buffer.alloc(80 * 1024 * 1024 + 32, 7);
+    huge[0] = 0xff;
+    huge[1] = 0xd8;
+    huge[2] = 0xff;
+    const oversized = await create({
+      name: "Too big",
+      images: [{ name: "huge.jpg", bytes: huge, type: "image/jpeg" }],
+    });
+    assert.equal(oversized.status, 413);
+    assert.match(oversized.body.error, /80 MB/);
+  });
+
   it("requires the PIN only after it is turned on, and locks repeated misses", async () => {
     assert.equal(lockoutMs(4), 0);
     assert.equal(lockoutMs(5), 30_000);
@@ -159,6 +228,9 @@ describe("http", () => {
     assert.equal(blocked.body.pinRequired, true);
     const blockedImage = await request(fullUrl);
     assert.equal(blockedImage.status, 401);
+    const blockedCreate = await create({ name: "Secret", track: 49 });
+    assert.equal(blockedCreate.status, 401);
+    assert.equal(blockedCreate.body.pinRequired, true);
 
     const wrong = await request("/api/auth/login", {
       method: "POST",
@@ -207,6 +279,27 @@ describe("http", () => {
       method: "POST",
       headers: { "Content-Type": `multipart/form-data; boundary=${boundary}` },
       body,
+    });
+  }
+
+  async function create({ name, track, images = [] }) {
+    const boundary = "jwtransitcreate";
+    const parts = [
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="name"\r\n\r\n${name ?? ""}\r\n`),
+    ];
+    if (track != null) {
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="track"\r\n\r\n${track}\r\n`));
+    }
+    for (const image of images) {
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="image"; filename="${image.name}"\r\nContent-Type: ${image.type || "application/octet-stream"}\r\n\r\n`));
+      parts.push(image.bytes);
+      parts.push(Buffer.from("\r\n"));
+    }
+    parts.push(Buffer.from(`--${boundary}--\r\n`));
+    return request("/api/playlists/create", {
+      method: "POST",
+      headers: { "Content-Type": `multipart/form-data; boundary=${boundary}` },
+      body: Buffer.concat(parts),
     });
   }
 });

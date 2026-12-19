@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import Busboy from "busboy";
 import { createAuth } from "./auth.js";
 import { languages, languageByCode } from "./languages.js";
-import { countsLabel, readPlaylist, writePlaylist } from "./playlist.js";
+import { countsLabel, createPlaylist, mimeFromBytes, MAX_PLAYLIST_BYTES, readPlaylist, writePlaylist } from "./playlist.js";
 import { createCatalog } from "./songs.js";
 import { withShareMeta } from "./origin.js";
 import { Store } from "./store.js";
@@ -157,6 +157,29 @@ async function api(req, res, ctx, settings, method, path) {
     sendJson(res, 201, { playlist: present(meta) });
     return;
   }
+  if (method === "POST" && path === "/api/playlists/create") {
+    const draft = await readCreate(req);
+    let song = null;
+    if (draft.track != null) {
+      const track = Number(draft.track);
+      if (!Number.isInteger(track) || track < 1 || track > 300) throw bad("Choose a song number.");
+      const found = await ctx.catalog.get(settings.language, track);
+      const language = languageByCode(settings.language);
+      if (!language) throw bad("Choose a song language in Settings first.");
+      song = {
+        track,
+        title: found.title,
+        ticks: found.ticks,
+        mepsLanguage: language.meps,
+        coverBytes: await ctx.catalog.cover(track),
+      };
+    }
+    const bytes = createPlaylist({ name: draft.name, images: draft.images, song });
+    readPlaylist(bytes);
+    const meta = await ctx.store.addPlaylist(bytes);
+    sendJson(res, 201, { playlist: present(meta) });
+    return;
+  }
 
   const file = path.match(/^\/api\/playlists\/([^/]+)\/file$/);
   if (method === "GET" && file) {
@@ -177,7 +200,7 @@ async function api(req, res, ctx, settings, method, path) {
       sendJson(res, 404, { error: "That image is missing." });
       return;
     }
-    sendBytes(res, 200, "image/jpeg", bytes, "private, max-age=3600");
+    sendBytes(res, 200, mimeFromBytes(bytes, "image/jpeg"), bytes, "private, max-age=3600");
     return;
   }
 
@@ -188,7 +211,7 @@ async function api(req, res, ctx, settings, method, path) {
       sendJson(res, 404, { error: "That thumbnail is missing." });
       return;
     }
-    sendBytes(res, 200, "image/jpeg", bytes, "private, max-age=3600");
+    sendBytes(res, 200, mimeFromBytes(bytes, "image/jpeg"), bytes, "private, max-age=3600");
     return;
   }
 
@@ -317,7 +340,7 @@ function readUpload(req) {
   return new Promise((resolve, reject) => {
     let busboy;
     try {
-      busboy = Busboy({ headers: req.headers, limits: { files: 1, fileSize: 80 * 1024 * 1024 } });
+      busboy = Busboy({ headers: req.headers, limits: { files: 1, fileSize: MAX_PLAYLIST_BYTES } });
     } catch {
       reject(bad("Choose a .jwlplaylist file."));
       return;
@@ -343,6 +366,67 @@ function readUpload(req) {
         return;
       }
       resolve({ bytes: Buffer.concat(chunks) });
+    });
+    req.pipe(busboy);
+  });
+}
+
+function readCreate(req) {
+  return new Promise((resolve, reject) => {
+    let busboy;
+    try {
+      busboy = Busboy({
+        headers: req.headers,
+        limits: { files: 80, fileSize: MAX_PLAYLIST_BYTES, fields: 8, fieldSize: 200 },
+      });
+    } catch {
+      reject(bad("Add a playlist name, then a song or images."));
+      return;
+    }
+    const fields = { name: "", track: "" };
+    const images = [];
+    let total = 0;
+    let tooBig = false;
+    let failed = false;
+    const fail = (error) => {
+      if (failed) return;
+      failed = true;
+      reject(error);
+    };
+    busboy.on("field", (name, value) => {
+      if (name === "name" || name === "track") fields[name] = value;
+    });
+    busboy.on("file", (name, file, info) => {
+      if (name !== "image" && name !== "images") {
+        file.resume();
+        return;
+      }
+      const chunks = [];
+      file.on("data", (chunk) => {
+        total += chunk.length;
+        if (total > MAX_PLAYLIST_BYTES) tooBig = true;
+        chunks.push(chunk);
+      });
+      file.on("limit", () => {
+        tooBig = true;
+      });
+      file.on("end", () => {
+        images.push({ name: info?.filename || "image", bytes: Buffer.concat(chunks) });
+      });
+    });
+    busboy.on("error", () => fail(bad("The playlist could not be read.")));
+    busboy.on("finish", () => {
+      if (failed) return;
+      if (tooBig) {
+        fail(bad("That playlist is larger than 80 MB.", 413));
+        return;
+      }
+      const track = String(fields.track || "").trim();
+      resolve({
+        name: fields.name,
+        track: track ? track : null,
+        images,
+      });
     });
     req.pipe(busboy);
   });
