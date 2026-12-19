@@ -1,6 +1,6 @@
 # JWTransit
 
-JWTransit is a small phone-first website for one congregation. Upload a JW Library `.jwlplaylist` at home, see the videos and images in it, add or replace the song, rename it, then download the file at the Kingdom Hall and import it into JW Library.
+JWTransit is a small phone-first website for one congregation. Upload a JW Library `.jwlplaylist` at home, or create one from a song and pictures, see the videos and images in it, add or replace the song, rename it, then download the file at the Kingdom Hall and import it into JW Library.
 
 The last 12 playlists stay on the server. Everyone who opens the site sees the same list. Nothing is stored in the phone.
 
@@ -91,11 +91,12 @@ docker compose up -d
 ## Using it
 
 1. In JW Library, share a playlist and save the `.jwlplaylist` file.
-2. Open JWTransit and press **UPLOAD**.
+2. Open JWTransit and press **UPLOAD**, or press **CREATE PLAYLIST** to build one from a name, an optional song, and pictures.
 3. The playlist shows how many videos and images it has, with a thumbnail for each item. **Download**, **Edit**, and **Delete** act on the whole playlist.
 4. **Edit** opens a window with **ADD SONG** and **RENAME**. A playlist has one song, and it is always first. Adding a song replaces the one already there. **SAVE** lights up after a change, then closes the window.
-5. **Download** gives you the updated file to import on the Kingdom Hall device.
-6. Older uploads are listed under **Recent playlists**. The server keeps 12. The oldest is removed when you upload a 13th.
+5. **CREATE PLAYLIST** asks for a name, then **ADD SONG** and **ADD IMAGE**. Images can be reordered. **SAVE** writes a schema-16 `.jwlplaylist` into the same shared list.
+6. **Download** gives you the updated file to import on the Kingdom Hall device.
+7. Older uploads are listed under **Recent playlists**. The server keeps 12. The oldest is removed when you upload or create a 13th.
 
 The gear at the top right opens Settings:
 

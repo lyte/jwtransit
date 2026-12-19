@@ -1,4 +1,4 @@
-const SHELL = "jwtransit-shell-v2";
+const SHELL = "jwtransit-shell-v3";
 const FILES = ["/", "/style.css", "/app.js", "/logo.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

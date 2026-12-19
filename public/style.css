@@ -196,13 +196,16 @@ button { cursor: pointer; }
   font-size: 14px;
 }
 
-.upload {
+.home-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.upload, .create-btn {
   width: 100%;
   height: 64px;
   border-radius: 14px;
-  border: 0;
-  background: var(--accent);
-  color: var(--accent-ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -210,12 +213,26 @@ button { cursor: pointer; }
   font-size: 18px;
   font-weight: 600;
   letter-spacing: 1px;
+  padding: 0 12px;
+}
+
+.upload {
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.create-btn {
+  border: 1.5px solid var(--accent);
+  background: var(--card);
+  color: var(--accent);
 }
 
 .upload:hover { background: var(--accent-hover); }
-.upload.small { height: 56px; }
-.upload svg { width: 22px; height: 22px; }
-.upload:disabled { opacity: 0.7; }
+.create-btn:hover { background: color-mix(in srgb, var(--lavender) 28%, var(--card)); }
+.upload.small, .create-btn.small { height: 56px; }
+.upload svg, .create-btn svg { width: 20px; height: 20px; flex: none; }
+.upload:disabled, .create-btn:disabled { opacity: 0.7; }
 
 .card {
   margin-top: 18px;
@@ -398,7 +415,12 @@ button.item.thumb-open {
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
+.btn svg { width: 18px; height: 18px; }
 .btn:hover { border-color: var(--lavender-deep); }
 
 .save {
@@ -670,6 +692,58 @@ dialog h2 { margin: 0; font-size: 17px; font-weight: 600; text-align: center; }
 .danger-btn { background: transparent; border: 0; color: var(--danger); }
 
 .empty-note { color: var(--muted); margin-top: 28px; text-align: center; }
+
+.create-screen h1 { margin-bottom: 14px; }
+.create-name { display: block; }
+.create-name .field { margin-top: 0; }
+.create-empty { margin-top: 22px; }
+.draft-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.draft-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+}
+.draft-row.locked { background: color-mix(in srgb, var(--lavender) 18%, var(--card)); }
+.draft-row.dragging { opacity: 0.55; }
+.draft-row.drop-target { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--lavender) 70%, transparent); }
+.draft-row .thumb { width: 56px; height: 56px; flex: none; }
+.draft-label {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.draft-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.draft-grip {
+  width: 28px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex: none;
+  touch-action: none;
+}
+.draft-grip.locked { width: 10px; }
+.draft-grip svg { width: 18px; height: 18px; }
+.draft-moves { display: flex; gap: 4px; flex: none; }
+.draft-moves .ic { width: 36px; height: 36px; }
+.draft-row > .ic { width: 36px; height: 36px; flex: none; }
+.create-screen .pair { margin-top: 16px; }
+.create-screen .save { margin-top: 12px; }
 
 body.viewer-open { overflow: hidden; }
 

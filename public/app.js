@@ -13,6 +13,11 @@ const icon = {
   search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
   check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7.5"/></svg>`,
   del: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H8"/><path d="M11 8l-4 4 4 4"/><path d="M4 6v12"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
+  image: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="M7 16.5l3.2-3.4 2.4 2.4 2.2-2.6L17.5 16.5"/></svg>`,
+  grip: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="1.3"/><circle cx="15" cy="7" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="17" r="1.3"/><circle cx="15" cy="17" r="1.3"/></svg>`,
+  upSmall: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg>`,
+  downSmall: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10l6 6 6-6"/></svg>`,
 };
 
 const state = {
@@ -39,6 +44,9 @@ const state = {
   booted: false,
   viewer: null,
   viewerReturn: "",
+  create: null,
+  songReturn: "edit",
+  dragIndex: null,
 };
 
 function esc(value) {
@@ -148,7 +156,7 @@ function languageLabel(language) {
 
 function header() {
   const login = needsLogin();
-  const back = !login && (state.view === "settings" || state.view === "songs" || state.view === "pin");
+  const back = !login && (state.view === "settings" || state.view === "songs" || state.view === "pin" || state.view === "create");
   const gear = login
     ? `<span class="icon-btn gear" aria-hidden="true">${icon.gear}</span>`
     : `<button type="button" class="icon-btn gear${state.view === "settings" ? " on" : ""}" data-action="settings" aria-label="Settings">${icon.gear}</button>`;
@@ -191,9 +199,13 @@ function home() {
   const current = state.playlists[0];
   const recent = state.playlists.slice(1);
   const banner = state.error ? `<p class="banner" role="alert">${esc(state.error)}</p>` : "";
-  const upload = `<button type="button" class="upload${current ? " small" : ""}" data-action="upload" ${state.busy ? "disabled" : ""}>
-    ${icon.up}<span>${state.busy ? "UPLOADING" : "UPLOAD"}</span></button>
-    <input id="file" class="visually-hidden" type="file" accept=".jwlplaylist,application/zip" />`;
+  const upload = `<div class="home-actions">
+    <button type="button" class="upload${current ? " small" : ""}" data-action="upload" ${state.busy ? "disabled" : ""}>
+      ${icon.up}<span>${state.busy ? "UPLOADING" : "UPLOAD"}</span></button>
+    <button type="button" class="create-btn${current ? " small" : ""}" data-action="create" ${state.busy ? "disabled" : ""}>
+      ${icon.plus}<span>CREATE PLAYLIST</span></button>
+    <input id="file" class="visually-hidden" type="file" accept=".jwlplaylist,application/zip" />
+  </div>`;
   if (!state.booted) {
     return `<div class="main">${banner}${upload}<p class="empty-note">Loading…</p></div>`;
   }
@@ -238,6 +250,86 @@ function sheetHtml() {
     </section>`;
 }
 
+function currentSong() {
+  if (state.songReturn === "create" && state.create?.song) {
+    return { track: state.create.song.track, label: state.create.song.title };
+  }
+  return state.sheet ? songOf(state.sheet.items) : null;
+}
+
+function createItems(draft) {
+  const items = [];
+  if (draft.song) {
+    items.push({
+      kind: "song",
+      label: draft.song.title,
+      thumbUrl: `/api/covers/${draft.song.track}`,
+    });
+  }
+  draft.images.forEach((image, index) => {
+    items.push({
+      kind: "image",
+      index,
+      label: image.name,
+      thumbUrl: image.url,
+    });
+  });
+  return items;
+}
+
+function createReady(draft) {
+  return Boolean(draft?.name.trim() && (draft.song || draft.images.length));
+}
+
+function createView() {
+  const draft = state.create;
+  if (!draft) return home();
+  const items = createItems(draft);
+  const ready = createReady(draft) && !state.busy;
+  const banner = state.error ? `<p class="banner" role="alert">${esc(state.error)}</p>` : "";
+  const list = items.length
+    ? `<div class="draft-list" id="draft-list">${items.map((item) => draftRow(item, draft.images.length)).join("")}</div>`
+    : `<p class="empty-note create-empty">Add a song, images, or both.</p>`;
+  return `<div class="main screen create-screen">
+    ${banner}
+    <h1>Create Playlist</h1>
+    <label class="create-name">
+      <span class="visually-hidden">Playlist name</span>
+      <input id="create-name" class="field" maxlength="80" placeholder="Playlist name" value="${esc(draft.name)}" autocomplete="off" />
+    </label>
+    ${list}
+    <div class="pair">
+      <button type="button" class="btn" data-action="add-song">ADD SONG</button>
+      <button type="button" class="btn" data-action="add-image">${icon.image}<span>ADD IMAGE</span></button>
+    </div>
+    <input id="image-file" class="visually-hidden" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple />
+    <button type="button" class="save ${ready ? "on" : "off"}" data-action="save-create" ${ready ? "" : "disabled"}>${state.busy ? "SAVING" : "SAVE"}</button>
+  </div>`;
+}
+
+function draftRow(item, imageCount) {
+  if (item.kind === "song") {
+    return `<div class="draft-row locked">
+      <span class="draft-grip locked" aria-hidden="true"></span>
+      <span class="thumb"><img src="${esc(item.thumbUrl)}" alt=""></span>
+      <div class="grow"><div class="draft-label">${esc(item.label)}</div><div class="draft-meta">Song · stays first</div></div>
+      <button type="button" class="ic" data-action="remove-song" aria-label="Remove song">${icon.trash}</button>
+    </div>`;
+  }
+  const upOff = item.index === 0 ? "disabled" : "";
+  const downOff = item.index === imageCount - 1 ? "disabled" : "";
+  return `<div class="draft-row" draggable="true" data-index="${item.index}">
+    <button type="button" class="draft-grip" data-grip="${item.index}" aria-label="Drag to reorder ${esc(item.label)}">${icon.grip}</button>
+    <span class="thumb"><img src="${esc(item.thumbUrl)}" alt=""></span>
+    <div class="grow"><div class="draft-label">${esc(item.label)}</div><div class="draft-meta">Image ${item.index + 1}</div></div>
+    <div class="draft-moves">
+      <button type="button" class="ic" data-action="move-image" data-index="${item.index}" data-dir="-1" aria-label="Move ${esc(item.label)} up" ${upOff}>${icon.upSmall}</button>
+      <button type="button" class="ic" data-action="move-image" data-index="${item.index}" data-dir="1" aria-label="Move ${esc(item.label)} down" ${downOff}>${icon.downSmall}</button>
+      <button type="button" class="ic danger" data-action="remove-image" data-index="${item.index}" aria-label="Remove ${esc(item.label)}">${icon.trash}</button>
+    </div>
+  </div>`;
+}
+
 function songsView() {
   const q = state.query.trim().toLowerCase();
   const songs = state.songs.filter((song) => !q || String(song.track).includes(q) || song.title.toLowerCase().includes(q));
@@ -253,7 +345,7 @@ function songsView() {
         </button>`;
       }).join("")
       : `<p class="help">No songs match.</p>`;
-  const current = state.sheet ? songOf(state.sheet.items) : null;
+  const current = currentSong();
   const same = state.pick && current && state.pick.track === current.track;
   let note = "The song will be first in the playlist.";
   if (state.pick && current && !same) note = `This replaces “${current.label}”. The song will be first in the playlist.`;
@@ -417,6 +509,7 @@ function render() {
   if (login || state.view === "pin") body = pinView();
   else if (state.view === "settings") body = settingsView();
   else if (state.view === "songs") body = songsView();
+  else if (state.view === "create") body = createView();
   else body = home() + sheetHtml();
   app.innerHTML = header() + body + (login ? "" : dialogHtml() + viewerHtml());
   document.body.classList.toggle("viewer-open", Boolean(state.viewer) && !login);
@@ -487,6 +580,114 @@ async function uploadFile(file) {
   }
 }
 
+function openCreate() {
+  closeCreate(false);
+  state.create = { name: "", song: null, images: [] };
+  state.view = "create";
+  state.songReturn = "create";
+  state.error = "";
+  render();
+  document.querySelector("#create-name")?.focus();
+}
+
+function closeCreate(goHome = true) {
+  if (state.create) {
+    for (const image of state.create.images) URL.revokeObjectURL(image.url);
+  }
+  state.create = null;
+  state.dragIndex = null;
+  if (goHome) {
+    state.view = "home";
+    state.songReturn = "edit";
+  }
+}
+
+function isImageFile(file) {
+  const type = String(file?.type || "").toLowerCase();
+  const name = String(file?.name || "").toLowerCase();
+  if (type === "image/webp" || name.endsWith(".webp")) return false;
+  return type === "image/jpeg" || type === "image/png" || /\.(jpe?g|png)$/.test(name);
+}
+
+function addCreateImages(fileList) {
+  const draft = state.create;
+  if (!draft) return;
+  const files = [...fileList || []].filter(isImageFile);
+  if (!files.length) {
+    state.error = "Use a JPEG or PNG image.";
+    render();
+    return;
+  }
+  const nextSize = draft.images.reduce((sum, image) => sum + image.file.size, 0)
+    + files.reduce((sum, file) => sum + file.size, 0);
+  if (nextSize > 80 * 1024 * 1024) {
+    state.error = "That playlist is larger than 80 MB.";
+    render();
+    return;
+  }
+  for (const file of files) {
+    draft.images.push({
+      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      file,
+      name: file.name || "Image",
+      url: URL.createObjectURL(file),
+    });
+  }
+  state.error = "";
+  render();
+}
+
+function moveCreateImage(from, to) {
+  const images = state.create?.images;
+  if (!images || from === to || from < 0 || to < 0 || from >= images.length || to >= images.length) return;
+  const [item] = images.splice(from, 1);
+  images.splice(to, 0, item);
+  render();
+}
+
+function updateCreateSave() {
+  const button = document.querySelector("[data-action='save-create']");
+  if (!button || !state.create) return;
+  const ready = createReady(state.create) && !state.busy;
+  button.disabled = !ready;
+  button.classList.toggle("on", ready);
+  button.classList.toggle("off", !ready);
+}
+
+async function saveCreate() {
+  const draft = state.create;
+  if (!draft || state.busy) return;
+  const name = draft.name.trim();
+  if (!name) {
+    state.error = "Enter a playlist name.";
+    render();
+    return;
+  }
+  if (!draft.song && !draft.images.length) {
+    state.error = "Add a song or at least one image.";
+    render();
+    return;
+  }
+  state.busy = true;
+  state.error = "";
+  render();
+  try {
+    const body = new FormData();
+    body.append("name", name);
+    if (draft.song) body.append("track", String(draft.song.track));
+    for (const image of draft.images) body.append("image", image.file, image.file.name);
+    await api("/api/playlists/create", { method: "POST", body });
+    state.busy = false;
+    closeCreate(true);
+    say("Playlist saved.");
+    await refresh();
+  } catch (error) {
+    state.error = error.message;
+    state.busy = false;
+    render();
+  }
+}
+
 function openEdit(id) {
   const playlist = state.playlists.find((item) => item.id === id);
   if (!playlist) return;
@@ -524,6 +725,7 @@ async function saveSheet() {
 }
 
 async function openSongs() {
+  state.songReturn = state.view === "create" || state.create ? "create" : "edit";
   state.view = "songs";
   state.query = "";
   state.pick = null;
@@ -542,8 +744,16 @@ async function openSongs() {
 
 function useSong() {
   const song = state.pick;
+  if (!song) return;
+  if (state.songReturn === "create" && state.create) {
+    state.create.song = { track: song.track, title: song.title };
+    state.view = "create";
+    state.pick = null;
+    render();
+    return;
+  }
   const sheet = state.sheet;
-  if (!song || !sheet) return;
+  if (!sheet) return;
   const next = {
     id: "draft-song",
     label: song.title,
@@ -678,9 +888,11 @@ function wire() {
     if (!target) return;
     const action = target.dataset.action;
     if (action === "upload") document.querySelector("#file")?.click();
+    if (action === "create") openCreate();
     if (action === "settings") {
       if (needsLogin()) return;
-      state.view = state.view === "settings" ? "home" : "settings";
+      if (state.view === "settings") state.view = state.create ? "create" : "home";
+      else state.view = "settings";
       state.error = "";
       if (state.view === "settings" && !state.languages.length) {
         try { state.languages = (await api("/api/languages")).languages; } catch (error) { state.error = error.message; }
@@ -688,8 +900,10 @@ function wire() {
       render();
     }
     if (action === "back") {
-      if (state.view === "songs") state.view = "home";
+      if (state.view === "songs") state.view = state.songReturn === "create" && state.create ? "create" : "home";
       else if (state.view === "pin") state.view = "settings";
+      else if (state.view === "create") closeCreate(true);
+      else if (state.view === "settings") state.view = state.create ? "create" : "home";
       else state.view = "home";
       state.pin = "";
       state.pinError = "";
@@ -711,11 +925,27 @@ function wire() {
       render();
     }
     if (action === "add-song") openSongs();
+    if (action === "add-image") document.querySelector("#image-file")?.click();
     if (action === "rename" && state.sheet) {
       state.dialog = { type: "rename", name: state.sheet.name };
       render();
     }
     if (action === "save") saveSheet();
+    if (action === "save-create") saveCreate();
+    if (action === "remove-song" && state.create) {
+      state.create.song = null;
+      render();
+    }
+    if (action === "remove-image" && state.create) {
+      const index = Number(target.dataset.index);
+      const [removed] = state.create.images.splice(index, 1);
+      if (removed) URL.revokeObjectURL(removed.url);
+      render();
+    }
+    if (action === "move-image" && state.create) {
+      const index = Number(target.dataset.index);
+      moveCreateImage(index, index + Number(target.dataset.dir));
+    }
     if (action === "pick") {
       state.pick = state.songs.find((song) => song.track === Number(target.dataset.track)) || null;
       render();
@@ -766,6 +996,10 @@ function wire() {
       target.value = "";
       uploadFile(file);
     }
+    if (target?.id === "image-file") {
+      addCreateImages(target.files);
+      target.value = "";
+    }
     if (target?.id === "language") {
       try {
         state.settings = await api("/api/settings", { method: "PUT", body: { language: target.value } });
@@ -780,6 +1014,11 @@ function wire() {
   });
 
   document.addEventListener("input", (event) => {
+    if (event.target?.id === "create-name" && state.create) {
+      state.create.name = event.target.value;
+      updateCreateSave();
+      return;
+    }
     if (event.target?.id === "song-search") {
       state.query = event.target.value;
       const list = document.querySelector(".slist");
@@ -814,6 +1053,9 @@ function wire() {
       }
       if (state.dialog) state.dialog = null;
       else if (state.sheet && state.view === "home") state.sheet = null;
+      else if (state.view === "songs") state.view = state.songReturn === "create" && state.create ? "create" : "home";
+      else if (state.view === "create") closeCreate(true);
+      else if (state.view === "settings") state.view = state.create ? "create" : "home";
       else if (state.view !== "home" && !needsLogin()) state.view = "home";
       render();
       return;
@@ -827,14 +1069,72 @@ function wire() {
     }
   });
 
+  document.addEventListener("dragstart", (event) => {
+    const row = event.target.closest?.(".draft-row[data-index]");
+    if (!row || !state.create || state.view !== "create") return;
+    state.dragIndex = Number(row.dataset.index);
+    row.classList.add("dragging");
+    event.dataTransfer?.setData("text/plain", String(state.dragIndex));
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+  });
+  document.addEventListener("dragend", () => {
+    state.dragIndex = null;
+    document.querySelectorAll(".draft-row.dragging, .draft-row.drop-target").forEach((row) => {
+      row.classList.remove("dragging", "drop-target");
+    });
+  });
   document.addEventListener("dragover", (event) => {
     if ([...event.dataTransfer?.items || []].some((item) => item.kind === "file")) event.preventDefault();
+    const row = event.target.closest?.(".draft-row[data-index]");
+    if (row && state.dragIndex != null) {
+      event.preventDefault();
+      document.querySelectorAll(".draft-row.drop-target").forEach((item) => item.classList.remove("drop-target"));
+      row.classList.add("drop-target");
+    }
   });
   document.addEventListener("drop", (event) => {
-    const file = event.dataTransfer?.files?.[0];
-    if (!file || needsLogin() || state.view !== "home") return;
+    const row = event.target.closest?.(".draft-row[data-index]");
+    if (row && state.create && state.view === "create" && state.dragIndex != null) {
+      event.preventDefault();
+      const to = Number(row.dataset.index);
+      const from = state.dragIndex;
+      state.dragIndex = null;
+      moveCreateImage(from, to);
+      return;
+    }
+    const files = [...event.dataTransfer?.files || []];
+    if (!files.length || needsLogin()) return;
+    if (state.view === "create" && state.create) {
+      event.preventDefault();
+      addCreateImages(files);
+      return;
+    }
+    const file = files[0];
+    if (!file || state.view !== "home") return;
     event.preventDefault();
     uploadFile(file);
+  });
+
+  let pointerDrag = null;
+  document.addEventListener("pointerdown", (event) => {
+    const grip = event.target.closest?.("[data-grip]");
+    if (!grip || !state.create || state.view !== "create" || event.pointerType === "mouse") return;
+    pointerDrag = { from: Number(grip.dataset.grip), pointerId: event.pointerId };
+    grip.setPointerCapture?.(event.pointerId);
+  });
+  document.addEventListener("pointermove", (event) => {
+    if (!pointerDrag || event.pointerId !== pointerDrag.pointerId) return;
+    const row = document.elementFromPoint(event.clientX, event.clientY)?.closest?.(".draft-row[data-index]");
+    document.querySelectorAll(".draft-row.drop-target").forEach((item) => item.classList.remove("drop-target"));
+    if (row) row.classList.add("drop-target");
+  });
+  document.addEventListener("pointerup", (event) => {
+    if (!pointerDrag || event.pointerId !== pointerDrag.pointerId) return;
+    const row = document.elementFromPoint(event.clientX, event.clientY)?.closest?.(".draft-row[data-index]");
+    const from = pointerDrag.from;
+    pointerDrag = null;
+    document.querySelectorAll(".draft-row.drop-target").forEach((item) => item.classList.remove("drop-target"));
+    if (row) moveCreateImage(from, Number(row.dataset.index));
   });
 }
 

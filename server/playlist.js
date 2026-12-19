@@ -1,13 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { unzipSync, zipSync } from "fflate";
 import { unpaddedSha256 } from "./hash.js";
 import { utcDbStamp, utcManifestStamp } from "./time.js";
 
-const MAX_BYTES = 80 * 1024 * 1024;
+export const MAX_PLAYLIST_BYTES = 80 * 1024 * 1024;
+const MAX_BYTES = MAX_PLAYLIST_BYTES;
+const IMAGE_DURATION_TICKS = 40_000_000;
+const TEMPLATE_PATH = fileURLToPath(new URL("./templates/schema16.jwlplaylist", import.meta.url));
 
 export class PlaylistError extends Error {
   constructor(message, status = 400) {
@@ -139,6 +143,135 @@ export function writePlaylist(zipBytes, changes, now = new Date()) {
   const packed = {};
   for (const [key, value] of Object.entries(files)) packed[key] = toUint8(value);
   return Buffer.from(zipSync(packed, { level: 6 }));
+}
+
+export function sniffImage(bytes) {
+  const data = toUint8(bytes);
+  if (data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) {
+    return { mime: "image/jpeg", ext: ".jpg" };
+  }
+  if (
+    data.length >= 8
+    && data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4e && data[3] === 0x47
+    && data[4] === 0x0d && data[5] === 0x0a && data[6] === 0x1a && data[7] === 0x0a
+  ) {
+    return { mime: "image/png", ext: ".png" };
+  }
+  throw new PlaylistError("Use a JPEG or PNG image.");
+}
+
+export function mimeFromBytes(bytes, fallback = "application/octet-stream") {
+  try {
+    return sniffImage(bytes).mime;
+  } catch {
+    const data = toUint8(bytes);
+    if (data.length >= 8 && data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4e && data[3] === 0x47) {
+      return "image/png";
+    }
+    return fallback;
+  }
+}
+
+export function createPlaylist({ name, images = [], song = null } = {}, now = new Date()) {
+  const title = displayName(name);
+  const pictures = Array.isArray(images) ? images : [];
+  if (!pictures.length && !song) throw new PlaylistError("Add a song or at least one image.");
+  let total = 0;
+  const prepared = pictures.map((image, index) => {
+    const bytes = toUint8(image?.bytes);
+    if (!bytes.length) throw new PlaylistError("One of the images is empty.");
+    total += bytes.length;
+    if (total > MAX_BYTES) throw new PlaylistError("That playlist is larger than 80 MB.", 413);
+    const kind = sniffImage(bytes);
+    return {
+      bytes,
+      mime: kind.mime,
+      ext: kind.ext,
+      label: imageLabel(image?.name, index),
+    };
+  });
+  if (song?.coverBytes) {
+    total += toUint8(song.coverBytes).length;
+    if (total > MAX_BYTES) throw new PlaylistError("That playlist is larger than 80 MB.", 413);
+  }
+
+  const files = readZip(readFileSync(TEMPLATE_PATH));
+  const manifestKey = mustFile(files, "manifest.json");
+  const dbKey = mustFile(files, "userData.db");
+  const thumbKey = findKey(files, "default_thumbnail.png");
+  const manifest = JSON.parse(new TextDecoder().decode(files[manifestKey]));
+  for (const key of Object.keys(files)) {
+    if (key !== manifestKey && key !== dbKey && key !== thumbKey) delete files[key];
+  }
+
+  const edited = withDb(files[dbKey], (db) => {
+    clearPlaylistRows(db);
+    const tag = playlistTag(db);
+    db.prepare("UPDATE Tag SET Name = ? WHERE TagId = ?").run(title, tag.TagId);
+    prepared.forEach((image, index) => addImage(db, files, image, index));
+    if (song) applySong(db, song);
+    touch(db, now);
+  });
+  files[dbKey] = edited.bytes;
+
+  const stamp = utcManifestStamp(now);
+  manifest.name = fileNameFor(title);
+  manifest.creationDate = stamp;
+  if (!manifest.userDataBackup) manifest.userDataBackup = {};
+  manifest.userDataBackup.databaseName = "userData.db";
+  manifest.userDataBackup.schemaVersion = 16;
+  manifest.userDataBackup.lastModifiedDate = stamp;
+  manifest.userDataBackup.hash = unpaddedSha256(edited.bytes);
+  files[manifestKey] = new TextEncoder().encode(`${JSON.stringify(manifest, null, 2)}\n`);
+  if (song?.coverBytes) files[song.coverName] = toUint8(song.coverBytes);
+
+  const packed = {};
+  for (const [key, value] of Object.entries(files)) packed[key] = toUint8(value);
+  const zip = Buffer.from(zipSync(packed, { level: 6 }));
+  if (zip.length > MAX_BYTES) throw new PlaylistError("That playlist is larger than 80 MB.", 413);
+  return zip;
+}
+
+function imageLabel(name, index) {
+  const base = basename(String(name ?? "")).replace(/[\u0000-\u001f]/g, "").trim();
+  return base || `Image ${index + 1}`;
+}
+
+function clearPlaylistRows(db) {
+  db.exec(`
+    DELETE FROM TagMap;
+    DELETE FROM PlaylistItemIndependentMediaMap;
+    DELETE FROM PlaylistItemLocationMap;
+    DELETE FROM PlaylistItem;
+    DELETE FROM IndependentMedia;
+    DELETE FROM Location;
+  `);
+}
+
+function addImage(db, files, image, position) {
+  const tag = playlistTag(db);
+  const filePath = `${randomUUID().toUpperCase()}${image.ext}`;
+  const original = randomUUID().toUpperCase();
+  const hash = unpaddedSha256(image.bytes);
+  db.prepare(
+    `INSERT INTO IndependentMedia (OriginalFilename, FilePath, MimeType, Hash) VALUES (?, ?, ?, ?)`,
+  ).run(original, filePath, image.mime, hash);
+  const item = db.prepare(
+    `INSERT INTO PlaylistItem (Label, StartTrimOffsetTicks, EndTrimOffsetTicks, Accuracy, EndAction, ThumbnailFilePath)
+     VALUES (?, NULL, NULL, 1, 2, ?)`,
+  ).run(image.label, filePath);
+  const itemId = rowId(item);
+  const mediaId = Number(
+    db.prepare("SELECT IndependentMediaId AS id FROM IndependentMedia WHERE FilePath = ?").get(filePath).id,
+  );
+  db.prepare(
+    `INSERT INTO PlaylistItemIndependentMediaMap (PlaylistItemId, IndependentMediaId, DurationTicks)
+     VALUES (?, ?, ?)`,
+  ).run(itemId, mediaId, IMAGE_DURATION_TICKS);
+  db.prepare(
+    `INSERT INTO TagMap (PlaylistItemId, LocationId, NoteId, TagId, Position) VALUES (?, NULL, NULL, ?, ?)`,
+  ).run(itemId, tag.TagId, position);
+  files[filePath] = image.bytes;
 }
 
 function applySong(db, song) {
