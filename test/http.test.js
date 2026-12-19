@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { createApp } from "../server/index.js";
-import { readPlaylist } from "../server/playlist.js";
+import { readPlaylist, readZip } from "../server/playlist.js";
 import { lockoutMs } from "../server/store.js";
 
 const images = readFileSync(new URL("./fixtures/Image_Only.jwlplaylist", import.meta.url));
@@ -214,6 +214,85 @@ describe("http", () => {
     assert.match(rejected.body.error, /JPEG or PNG/);
   });
 
+  it("edits an uploaded song, video, and image playlist through the full editor", async () => {
+    const uploaded = await upload(song49);
+    assert.equal(uploaded.status, 201);
+    const playlist = uploaded.body.playlist;
+    assert.equal(playlist.items[0].track, 49);
+    assert.equal(playlist.videoCount, 1);
+    assert.equal(playlist.imageCount, 2);
+    const kept = playlist.items[2];
+    const removed = playlist.items[1];
+    const files = readZip(song49);
+    const firstImage = Buffer.from(readZip(images)["314C8194-3CA7-4043-A67C-B09F6D8EB544.jpg"]);
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
+    const saved = await edit(playlist.id, {
+      name: "Edited hall",
+      items: [
+        { id: kept.id },
+        { image: 0 },
+        { image: 1 },
+      ],
+      images: [
+        { name: "added.jpg", bytes: firstImage, type: "image/jpeg" },
+        { name: "added.png", bytes: png, type: "image/png" },
+      ],
+    });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.playlist.name, "Edited hall");
+    assert.equal(saved.body.playlist.videoCount, 0);
+    assert.equal(saved.body.playlist.imageCount, 3);
+    assert.deepEqual(saved.body.playlist.items.map((item) => item.label), [kept.label, "added.jpg", "added.png"]);
+
+    const downloaded = await request(`/api/playlists/${playlist.id}/file`);
+    const view = readPlaylist(downloaded.body);
+    assert.equal(view.name, "Edited hall");
+    assert.equal(view.userVersion, 16);
+    assert.deepEqual(view.items.map((item) => item.position), [0, 1, 2]);
+    const packed = readZip(downloaded.body);
+    const original = readPlaylist(song49);
+    assert.equal(packed[original.items[0].thumbFile], undefined);
+    assert.equal(packed[original.items[1].thumbFile], undefined);
+    assert.equal(packed[original.items[1].imageFile], undefined);
+    assert.equal(Buffer.compare(Buffer.from(packed[original.items[2].imageFile]), Buffer.from(files[original.items[2].imageFile])), 0);
+
+    const keptSong = await upload(song49);
+    const withSong = await edit(keptSong.body.playlist.id, {
+      name: "Song stays",
+      track: 77,
+      items: [
+        { song: true },
+        { id: keptSong.body.playlist.items[2].id },
+        { id: keptSong.body.playlist.items[1].id },
+      ],
+    });
+    assert.equal(withSong.status, 200);
+    assert.equal(withSong.body.playlist.items[0].track, 77);
+    assert.equal(withSong.body.playlist.videoCount, 1);
+    assert.deepEqual(withSong.body.playlist.items.slice(1).map((item) => item.label), [
+      keptSong.body.playlist.items[2].label,
+      keptSong.body.playlist.items[1].label,
+    ]);
+    const songFile = await request(`/api/playlists/${keptSong.body.playlist.id}/file`);
+    const songView = readPlaylist(songFile.body);
+    assert.equal(songView.items[0].position, 0);
+    assert.equal(songView.items[0].track, 77);
+
+    const empty = await edit(playlist.id, { name: "Empty", items: [] });
+    assert.equal(empty.status, 400);
+    assert.match(empty.body.error, /at least one item/);
+
+    const webp = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAAAAQBxAREYiI/gcA", "base64");
+    const rejected = await edit(playlist.id, {
+      name: "No webp",
+      items: [{ id: saved.body.playlist.items[0].id }, { image: 0 }],
+      images: [{ name: "photo.webp", bytes: webp, type: "image/webp" }],
+    });
+    assert.equal(rejected.status, 400);
+    assert.match(rejected.body.error, /JPEG or PNG/);
+  });
+
   it("requires the PIN only after it is turned on, and locks repeated misses", async () => {
     assert.equal(lockoutMs(4), 0);
     assert.equal(lockoutMs(5), 30_000);
@@ -287,6 +366,28 @@ describe("http", () => {
       method: "POST",
       headers: { "Content-Type": `multipart/form-data; boundary=${boundary}` },
       body,
+    });
+  }
+
+  async function edit(id, { name, track, items = [], images = [] }) {
+    const boundary = "jwtransitedit";
+    const parts = [
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="name"\r\n\r\n${name ?? ""}\r\n`),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="items"\r\n\r\n${JSON.stringify(items)}\r\n`),
+    ];
+    if (track != null) {
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="track"\r\n\r\n${track}\r\n`));
+    }
+    for (const image of images) {
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="image"; filename="${image.name}"\r\nContent-Type: ${image.type || "application/octet-stream"}\r\n\r\n`));
+      parts.push(image.bytes);
+      parts.push(Buffer.from("\r\n"));
+    }
+    parts.push(Buffer.from(`--${boundary}--\r\n`));
+    return request(`/api/playlists/${id}`, {
+      method: "POST",
+      headers: { "Content-Type": `multipart/form-data; boundary=${boundary}` },
+      body: Buffer.concat(parts),
     });
   }
 

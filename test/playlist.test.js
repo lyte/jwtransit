@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createPlaylist, readPlaylist, readZip, writePlaylist } from "../server/playlist.js";
+import { letterboxFit } from "../public/letterbox.js";
 import { parseCatalog } from "../server/songs.js";
 import { formatLength } from "../server/time.js";
 
@@ -295,6 +296,177 @@ describe("create playlist", () => {
       () => createPlaylist({ name: "No webp", images: [{ name: "photo.webp", bytes: webp }] }),
       /JPEG or PNG/,
     );
+  });
+});
+
+describe("edit playlist", () => {
+  const source = readZip(images);
+  const firstImage = Buffer.from(source["314C8194-3CA7-4043-A67C-B09F6D8EB544.jpg"]);
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  const webp = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAAAAQBxAREYiI/gcA", "base64");
+
+  function inspectEdited(bytes) {
+    const files = readZip(bytes);
+    const dir = mkdtempSync(join(tmpdir(), "jwtransit-edit-"));
+    const file = join(dir, "userData.db");
+    writeFileSync(file, files["userData.db"]);
+    const db = new DatabaseSync(file);
+    try {
+      db.exec("PRAGMA foreign_keys = ON");
+      return {
+        files,
+        version: Number(db.prepare("PRAGMA user_version").get().user_version),
+        broken: db.prepare("PRAGMA foreign_key_check").all(),
+        tag: db.prepare("SELECT Name FROM Tag WHERE Type = 2").get(),
+        media: db.prepare("SELECT FilePath FROM IndependentMedia").all().map((row) => row.FilePath),
+        items: db.prepare("SELECT PlaylistItemId FROM PlaylistItem").all(),
+        tagMap: db.prepare("SELECT PlaylistItemId, Position FROM TagMap ORDER BY Position").all(),
+        locations: db.prepare("SELECT LocationId FROM Location").all(),
+        lastModified: db.prepare("SELECT LastModified FROM LastModified").get(),
+        manifest: JSON.parse(new TextDecoder().decode(files["manifest.json"])),
+      };
+    } finally {
+      db.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it("deletes the song, reorders items, drops an image, adds pictures, and keeps the remaining media", () => {
+    const original = readPlaylist(song49);
+    const kept = original.items[2];
+    const removed = original.items[1];
+    const edited = writePlaylist(song49, {
+      name: "Hall edit",
+      items: [
+        { id: kept.id },
+        { image: 0 },
+        { image: 1 },
+      ],
+      images: [
+        { name: "added.jpg", bytes: firstImage },
+        { name: "added.png", bytes: png },
+      ],
+    }, new Date("2026-12-19T18:00:00Z"));
+    const view = readPlaylist(edited);
+    const inspected = inspectEdited(edited);
+
+    assert.equal(view.name, "Hall edit");
+    assert.equal(view.fileName, "Hall_edit.jwlplaylist");
+    assert.equal(view.userVersion, 16);
+    assert.equal(view.videoCount, 0);
+    assert.equal(view.imageCount, 3);
+    assert.deepEqual(view.items.map((item) => item.label), [kept.label, "added.jpg", "added.png"]);
+    assert.deepEqual(view.items.map((item) => item.position), [0, 1, 2]);
+    assert.equal(view.items[0].imageHash, kept.imageHash);
+    assert.equal(view.items[0].thumbHash, kept.thumbHash);
+    assert.equal(inspected.version, 16);
+    assert.deepEqual(inspected.broken, []);
+    assert.equal(inspected.tag.Name, "Hall edit");
+    assert.equal(inspected.locations.length, 0);
+    assert.equal(inspected.lastModified.LastModified, "2026-12-19T18:00:00Z");
+    assert.equal(inspected.manifest.name, "Hall_edit.jwlplaylist");
+    assert.equal(inspected.manifest.userDataBackup.lastModifiedDate, "2026-12-19T18:00:00+0000");
+    assert.equal(inspected.files[original.items[0].thumbFile], undefined);
+    assert.equal(inspected.files[removed.thumbFile], undefined);
+    assert.equal(inspected.files[removed.imageFile], undefined);
+    assert.equal(Buffer.compare(Buffer.from(inspected.files[kept.thumbFile]), Buffer.from(readZip(song49)[kept.thumbFile])), 0);
+    assert.equal(Buffer.compare(Buffer.from(inspected.files[kept.imageFile]), Buffer.from(readZip(song49)[kept.imageFile])), 0);
+    assert.ok(inspected.files["default_thumbnail.png"]);
+    assert.equal(inspected.media.includes(removed.imageFile), false);
+    assert.equal(inspected.tagMap.length, 3);
+  });
+
+  it("keeps the song first while reordering remaining items and adding an image", () => {
+    const original = readPlaylist(song49);
+    const edited = writePlaylist(song49, {
+      song: song77Meta,
+      items: [
+        { id: original.items[0].id },
+        { id: original.items[2].id },
+        { id: original.items[1].id },
+        { image: 0 },
+      ],
+      images: [{ name: "extra.jpg", bytes: firstImage }],
+    });
+    const view = readPlaylist(edited);
+    const inspected = inspectEdited(edited);
+    assert.equal(view.items[0].track, 77);
+    assert.equal(view.items[0].position, 0);
+    assert.deepEqual(view.items.slice(1).map((item) => item.label), [
+      original.items[2].label,
+      original.items[1].label,
+      "extra.jpg",
+    ]);
+    assert.equal(view.videoCount, 1);
+    assert.equal(view.imageCount, 3);
+    assert.deepEqual(inspected.broken, []);
+    assert.equal(inspected.version, 16);
+    const before = readZip(song49);
+    assert.equal(
+      Buffer.compare(Buffer.from(inspected.files[original.items[1].imageFile]), Buffer.from(before[original.items[1].imageFile])),
+      0,
+    );
+  });
+
+  it("rejects an empty edit and a WebP image", () => {
+    const original = readPlaylist(song49);
+    assert.throws(
+      () => writePlaylist(song49, { items: [], images: [] }),
+      /at least one item/,
+    );
+    assert.throws(
+      () => writePlaylist(song49, {
+        items: [{ id: original.items[1].id }, { image: 0 }],
+        images: [{ name: "photo.webp", bytes: webp }],
+      }),
+      /JPEG or PNG/,
+    );
+  });
+});
+
+describe("letterbox fit", () => {
+  it("fits portrait, landscape, 4:3, square, small, and exact 16:9 images into 1920×1080", () => {
+    const portrait = letterboxFit(1080, 1920);
+    assert.equal(portrait.scale, 1080 / 1920);
+    assert.equal(portrait.width, 607.5);
+    assert.equal(portrait.height, 1080);
+    assert.equal(portrait.x, 656.25);
+    assert.equal(portrait.y, 0);
+
+    const landscape = letterboxFit(1920, 800);
+    assert.equal(landscape.scale, 1);
+    assert.equal(landscape.width, 1920);
+    assert.equal(landscape.height, 800);
+    assert.equal(landscape.x, 0);
+    assert.equal(landscape.y, 140);
+
+    const fourThree = letterboxFit(1600, 1200);
+    assert.equal(fourThree.scale, 0.9);
+    assert.equal(fourThree.width, 1440);
+    assert.equal(fourThree.height, 1080);
+    assert.equal(fourThree.x, 240);
+    assert.equal(fourThree.y, 0);
+
+    const square = letterboxFit(1000, 1000);
+    assert.equal(square.scale, 1.08);
+    assert.equal(square.width, 1080);
+    assert.equal(square.height, 1080);
+    assert.equal(square.x, 420);
+    assert.equal(square.y, 0);
+
+    const small = letterboxFit(800, 600);
+    assert.equal(small.scale, 1.8);
+    assert.equal(small.width, 1440);
+    assert.equal(small.height, 1080);
+    assert.equal(small.x, 240);
+    assert.equal(small.y, 0);
+
+    const exact = letterboxFit(1920, 1080);
+    assert.equal(exact.scale, 1);
+    assert.equal(exact.width, 1920);
+    assert.equal(exact.height, 1080);
+    assert.equal(exact.x, 0);
+    assert.equal(exact.y, 0);
   });
 });
 

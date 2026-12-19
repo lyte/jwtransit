@@ -117,6 +117,8 @@ export function writePlaylist(zipBytes, changes, now = new Date()) {
     throw new PlaylistError("This playlist uses a JW Library format JWTransit does not edit yet.");
   }
   const dir = dbKey.includes("/") ? dbKey.slice(0, dbKey.lastIndexOf("/") + 1) : "";
+  const fullEdit = Array.isArray(changes.items);
+  const prepared = fullEdit ? prepareImages(changes.images) : [];
   let removeName = null;
   const edited = withDb(files[dbKey], (db) => {
     if (changes.name) {
@@ -124,13 +126,15 @@ export function writePlaylist(zipBytes, changes, now = new Date()) {
       const tag = playlistTag(db);
       db.prepare("UPDATE Tag SET Name = ? WHERE TagId = ?").run(name, tag.TagId);
     }
-    if (changes.song) removeName = applySong(db, changes.song);
+    if (fullEdit) applyFullEdit(db, files, changes, prepared);
+    else if (changes.song) removeName = applySong(db, changes.song);
     touch(db, now);
   });
   files[dbKey] = edited.bytes;
   if (changes.name) manifest.name = fileNameFor(changes.name);
   if (!manifest.userDataBackup) manifest.userDataBackup = {};
   manifest.userDataBackup.lastModifiedDate = utcManifestStamp(now);
+  if (fullEdit) manifest.userDataBackup.hash = unpaddedSha256(edited.bytes);
   files[manifestKey] = new TextEncoder().encode(`${JSON.stringify(manifest, null, 2)}\n`);
   if (removeName) {
     const stale = findKey(files, removeName);
@@ -140,9 +144,12 @@ export function writePlaylist(zipBytes, changes, now = new Date()) {
     const coverKey = `${dir}${changes.song.coverName}`;
     files[coverKey] = toUint8(changes.song.coverBytes);
   }
+  if (fullEdit) pruneUnusedFiles(files, edited.bytes);
   const packed = {};
   for (const [key, value] of Object.entries(files)) packed[key] = toUint8(value);
-  return Buffer.from(zipSync(packed, { level: 6 }));
+  const zip = Buffer.from(zipSync(packed, { level: 6 }));
+  if (zip.length > MAX_BYTES) throw new PlaylistError("That playlist is larger than 80 MB.", 413);
+  return zip;
 }
 
 export function sniffImage(bytes) {
@@ -237,6 +244,171 @@ function imageLabel(name, index) {
   return base || `Image ${index + 1}`;
 }
 
+function prepareImages(images = []) {
+  const pictures = Array.isArray(images) ? images : [];
+  let total = 0;
+  return pictures.map((image, index) => {
+    const bytes = toUint8(image?.bytes);
+    if (!bytes.length) throw new PlaylistError("One of the images is empty.");
+    total += bytes.length;
+    if (total > MAX_BYTES) throw new PlaylistError("That playlist is larger than 80 MB.", 413);
+    const kind = sniffImage(bytes);
+    return {
+      bytes,
+      mime: kind.mime,
+      ext: kind.ext,
+      label: imageLabel(image?.name, index),
+    };
+  });
+}
+
+function applyFullEdit(db, files, changes, prepared) {
+  const tag = playlistTag(db);
+  const current = loadItems(db, tag.TagId);
+  const byId = new Map(current.map((item) => [item.id, item]));
+  const plan = parseEditItems(changes.items, current, prepared.length);
+  const existingSong = current.find((item) => item.locationId != null) || null;
+  const keepSong = plan.some((entry) => entry.song || (entry.id != null && byId.get(entry.id)?.locationId != null));
+
+  if (!keepSong && existingSong) deletePlaylistItem(db, existingSong);
+  else if (keepSong && changes.song) applySong(db, changes.song);
+  else if (keepSong && !existingSong && !changes.song) {
+    throw new PlaylistError("Choose a song number.");
+  }
+
+  const keepIds = new Set(
+    plan.filter((entry) => entry.id != null).map((entry) => entry.id),
+  );
+  if (keepSong && existingSong) keepIds.add(existingSong.id);
+
+  for (const item of current) {
+    if (keepIds.has(item.id)) continue;
+    if (item.locationId != null) continue;
+    deletePlaylistItem(db, item);
+  }
+
+  const addedIds = prepared.map((image, index) => addImage(db, files, image, 1000 + index));
+  pruneOrphans(db);
+
+  const remaining = loadItems(db, tag.TagId);
+  const songItem = remaining.find((item) => item.locationId != null) || null;
+  const sequence = [];
+  if (songItem) sequence.push(songItem.id);
+  for (const entry of plan) {
+    if (entry.song) continue;
+    if (entry.id != null) {
+      if (entry.id === songItem?.id) continue;
+      sequence.push(entry.id);
+    } else if (entry.image != null) {
+      sequence.push(addedIds[entry.image]);
+    }
+  }
+  if (!sequence.length) throw new PlaylistError("Keep at least one item in the playlist.");
+  if (new Set(sequence).size !== sequence.length) {
+    throw new PlaylistError("The playlist order could not be saved.");
+  }
+  if (sequence.length !== remaining.length) {
+    throw new PlaylistError("The playlist order could not be saved.");
+  }
+  reorderItems(db, tag.TagId, sequence);
+}
+
+function parseEditItems(items, current, imageCount) {
+  if (!Array.isArray(items)) throw new PlaylistError("The playlist order could not be saved.");
+  const known = new Set(current.map((item) => item.id));
+  const seenIds = new Set();
+  const seenImages = new Set();
+  let songs = 0;
+  const plan = items.map((entry) => {
+    if (entry?.song) {
+      songs += 1;
+      if (songs > 1) throw new PlaylistError("A playlist can have one song.");
+      return { song: true };
+    }
+    if (entry?.id != null) {
+      const id = Number(entry.id);
+      if (!Number.isInteger(id) || !known.has(id)) throw new PlaylistError("That playlist item is missing.");
+      if (seenIds.has(id)) throw new PlaylistError("The playlist order could not be saved.");
+      seenIds.add(id);
+      return { id };
+    }
+    if (entry?.image != null) {
+      const image = Number(entry.image);
+      if (!Number.isInteger(image) || image < 0 || image >= imageCount) {
+        throw new PlaylistError("One of the images is missing.");
+      }
+      if (seenImages.has(image)) throw new PlaylistError("The playlist order could not be saved.");
+      seenImages.add(image);
+      return { image };
+    }
+    throw new PlaylistError("The playlist order could not be saved.");
+  });
+  if (seenImages.size !== imageCount) throw new PlaylistError("One of the images is missing.");
+  if (plan[0]?.song || (plan[0]?.id != null && current.find((item) => item.id === plan[0].id)?.locationId != null)) {
+    return plan;
+  }
+  if (plan.some((entry) => entry.song || (entry.id != null && current.find((item) => item.id === entry.id)?.locationId != null))) {
+    throw new PlaylistError("The song stays first in the playlist.");
+  }
+  return plan;
+}
+
+function deletePlaylistItem(db, item) {
+  const markers = db.prepare(
+    "SELECT PlaylistItemMarkerId AS id FROM PlaylistItemMarker WHERE PlaylistItemId = ?",
+  ).all(item.id);
+  for (const marker of markers) {
+    db.prepare("DELETE FROM PlaylistItemMarkerBibleVerseMap WHERE PlaylistItemMarkerId = ?").run(marker.id);
+    db.prepare("DELETE FROM PlaylistItemMarkerParagraphMap WHERE PlaylistItemMarkerId = ?").run(marker.id);
+  }
+  db.prepare("DELETE FROM PlaylistItemMarker WHERE PlaylistItemId = ?").run(item.id);
+  db.prepare("DELETE FROM TagMap WHERE PlaylistItemId = ?").run(item.id);
+  db.prepare("DELETE FROM PlaylistItemIndependentMediaMap WHERE PlaylistItemId = ?").run(item.id);
+  db.prepare("DELETE FROM PlaylistItemLocationMap WHERE PlaylistItemId = ?").run(item.id);
+  db.prepare("DELETE FROM PlaylistItem WHERE PlaylistItemId = ?").run(item.id);
+}
+
+function pruneOrphans(db) {
+  const locations = db.prepare("SELECT LocationId AS id FROM Location").all();
+  for (const location of locations) {
+    const used = db.prepare("SELECT 1 AS ok FROM PlaylistItemLocationMap WHERE LocationId = ?").get(location.id);
+    if (!used) db.prepare("DELETE FROM Location WHERE LocationId = ?").run(location.id);
+  }
+  const media = db.prepare("SELECT IndependentMediaId AS id, FilePath AS path FROM IndependentMedia").all();
+  for (const row of media) {
+    const thumb = db.prepare("SELECT 1 AS ok FROM PlaylistItem WHERE ThumbnailFilePath = ?").get(row.path);
+    const mapped = db.prepare(
+      "SELECT 1 AS ok FROM PlaylistItemIndependentMediaMap WHERE IndependentMediaId = ?",
+    ).get(row.id);
+    if (thumb || mapped) continue;
+    db.prepare("DELETE FROM IndependentMedia WHERE IndependentMediaId = ?").run(row.id);
+  }
+}
+
+function reorderItems(db, tagId, itemIds) {
+  db.prepare("UPDATE TagMap SET Position = Position + 10000 WHERE TagId = ?").run(tagId);
+  itemIds.forEach((itemId, position) => {
+    db.prepare("UPDATE TagMap SET Position = ? WHERE TagId = ? AND PlaylistItemId = ?").run(position, tagId, itemId);
+  });
+}
+
+function pruneUnusedFiles(files, dbBytes) {
+  const keep = new Set(["manifest.json", "userData.db", "default_thumbnail.png"]);
+  withDb(dbBytes, (db) => {
+    for (const row of db.prepare("SELECT FilePath AS path FROM IndependentMedia").all()) {
+      if (row.path) keep.add(row.path);
+    }
+    for (const row of db.prepare("SELECT ThumbnailFilePath AS path FROM PlaylistItem").all()) {
+      if (row.path) keep.add(row.path);
+    }
+  });
+  for (const key of Object.keys(files)) {
+    const base = key.split("/").pop();
+    if (keep.has(key) || keep.has(base)) continue;
+    delete files[key];
+  }
+}
+
 function clearPlaylistRows(db) {
   db.exec(`
     DELETE FROM TagMap;
@@ -272,6 +444,7 @@ function addImage(db, files, image, position) {
     `INSERT INTO TagMap (PlaylistItemId, LocationId, NoteId, TagId, Position) VALUES (?, NULL, NULL, ?, ?)`,
   ).run(itemId, tag.TagId, position);
   files[filePath] = image.bytes;
+  return itemId;
 }
 
 function applySong(db, song) {

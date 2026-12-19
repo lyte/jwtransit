@@ -222,25 +222,8 @@ async function api(req, res, ctx, settings, method, path) {
     return;
   }
   if (one && method === "POST") {
-    const body = await readJson(req);
     const { meta, bytes } = await ctx.store.getPlaylistFile(one[1]);
-    const changes = {};
-    if (typeof body.name === "string") changes.name = body.name;
-    if (body.track != null) {
-      const track = Number(body.track);
-      if (!Number.isInteger(track) || track < 1 || track > 300) throw bad("Choose a song number.");
-      const song = await ctx.catalog.get(settings.language, track);
-      const language = languageByCode(settings.language);
-      if (!language) throw bad("Choose a song language in Settings first.");
-      changes.song = {
-        track,
-        title: song.title,
-        ticks: song.ticks,
-        mepsLanguage: language.meps,
-        coverBytes: await ctx.catalog.cover(track),
-      };
-    }
-    if (!changes.name && !changes.song) throw bad("Nothing to save.");
+    const changes = await readEdit(req, settings, ctx);
     const edited = writePlaylist(bytes, changes);
     readPlaylist(edited);
     const saved = await ctx.store.replacePlaylist(meta.id, edited);
@@ -366,6 +349,112 @@ function readUpload(req) {
         return;
       }
       resolve({ bytes: Buffer.concat(chunks) });
+    });
+    req.pipe(busboy);
+  });
+}
+
+async function songFromTrack(trackValue, settings, ctx) {
+  const track = Number(trackValue);
+  if (!Number.isInteger(track) || track < 1 || track > 300) throw bad("Choose a song number.");
+  const song = await ctx.catalog.get(settings.language, track);
+  const language = languageByCode(settings.language);
+  if (!language) throw bad("Choose a song language in Settings first.");
+  return {
+    track,
+    title: song.title,
+    ticks: song.ticks,
+    mepsLanguage: language.meps,
+    coverBytes: await ctx.catalog.cover(track),
+  };
+}
+
+async function readEdit(req, settings, ctx) {
+  const type = String(req.headers["content-type"] || "");
+  if (type.includes("multipart/form-data")) {
+    const draft = await readEditUpload(req);
+    const changes = { items: draft.items, images: draft.images };
+    if (typeof draft.name === "string") changes.name = draft.name;
+    if (draft.track != null) changes.song = await songFromTrack(draft.track, settings, ctx);
+    if (!changes.items.length) throw bad("Keep at least one item in the playlist.");
+    return changes;
+  }
+  const body = await readJson(req);
+  const changes = {};
+  if (typeof body.name === "string") changes.name = body.name;
+  if (body.track != null) changes.song = await songFromTrack(body.track, settings, ctx);
+  if (!changes.name && !changes.song) throw bad("Nothing to save.");
+  return changes;
+}
+
+function readEditUpload(req) {
+  return new Promise((resolve, reject) => {
+    let busboy;
+    try {
+      busboy = Busboy({
+        headers: req.headers,
+        limits: { files: 80, fileSize: MAX_PLAYLIST_BYTES, fields: 8, fieldSize: 20_000 },
+      });
+    } catch {
+      reject(bad("The playlist could not be saved."));
+      return;
+    }
+    const fields = { name: "", track: "", items: "" };
+    const images = [];
+    let total = 0;
+    let tooBig = false;
+    let failed = false;
+    const fail = (error) => {
+      if (failed) return;
+      failed = true;
+      reject(error);
+    };
+    busboy.on("field", (name, value) => {
+      if (name === "name" || name === "track" || name === "items") fields[name] = value;
+    });
+    busboy.on("file", (name, file, info) => {
+      if (name !== "image" && name !== "images") {
+        file.resume();
+        return;
+      }
+      const chunks = [];
+      file.on("data", (chunk) => {
+        total += chunk.length;
+        if (total > MAX_PLAYLIST_BYTES) tooBig = true;
+        chunks.push(chunk);
+      });
+      file.on("limit", () => {
+        tooBig = true;
+      });
+      file.on("end", () => {
+        images.push({ name: info?.filename || "image", bytes: Buffer.concat(chunks) });
+      });
+    });
+    busboy.on("error", () => fail(bad("The playlist could not be read.")));
+    busboy.on("finish", () => {
+      if (failed) return;
+      if (tooBig) {
+        fail(bad("That playlist is larger than 80 MB.", 413));
+        return;
+      }
+      let items;
+      try {
+        items = JSON.parse(fields.items || "[]");
+      } catch {
+        fail(bad("The playlist order could not be saved."));
+        return;
+      }
+      if (!Array.isArray(items)) {
+        fail(bad("The playlist order could not be saved."));
+        return;
+      }
+      const track = String(fields.track || "").trim();
+      resolve({
+        name: fields.name,
+        track: track ? track : null,
+        items,
+        images,
+      });
     });
     req.pipe(busboy);
   });
