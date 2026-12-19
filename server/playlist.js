@@ -157,14 +157,7 @@ export function sniffImage(bytes) {
   ) {
     return { mime: "image/png", ext: ".png" };
   }
-  if (
-    data.length >= 12
-    && data[0] === 0x52 && data[1] === 0x49 && data[2] === 0x46 && data[3] === 0x46
-    && data[8] === 0x57 && data[9] === 0x45 && data[10] === 0x42 && data[11] === 0x50
-  ) {
-    return { mime: "image/webp", ext: ".webp" };
-  }
-  throw new PlaylistError("Use a JPEG, PNG, or WebP image.");
+  throw new PlaylistError("Use a JPEG or PNG image.");
 }
 
 export function mimeFromBytes(bytes, fallback = "application/octet-stream") {

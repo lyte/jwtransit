@@ -204,6 +204,14 @@ describe("http", () => {
     });
     assert.equal(oversized.status, 413);
     assert.match(oversized.body.error, /80 MB/);
+
+    const webp = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAAAAQBxAREYiI/gcA", "base64");
+    const rejected = await create({
+      name: "No webp",
+      images: [{ name: "photo.webp", bytes: webp, type: "image/webp" }],
+    });
+    assert.equal(rejected.status, 400);
+    assert.match(rejected.body.error, /JPEG or PNG/);
   });
 
   it("requires the PIN only after it is turned on, and locks repeated misses", async () => {

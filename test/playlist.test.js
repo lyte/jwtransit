@@ -249,7 +249,6 @@ describe("create playlist", () => {
       images: [
         { name: "second.jpg", bytes: secondImage },
         { name: "first.png", bytes: png },
-        { name: "third.webp", bytes: webp },
       ],
       song: song77Meta,
     }, new Date("2026-12-19T12:00:00Z"));
@@ -260,14 +259,13 @@ describe("create playlist", () => {
     assert.equal(view.name, "Midweek meeting");
     assert.equal(view.fileName, "Midweek_meeting.jwlplaylist");
     assert.equal(view.videoCount, 1);
-    assert.equal(view.imageCount, 3);
+    assert.equal(view.imageCount, 2);
     assert.equal(view.items[0].position, 0);
     assert.deepEqual(songFields(view.items[0]), { ...songFields(reference.items[0]), position: 0 });
-    assert.deepEqual(view.items.slice(1).map((item) => item.label), ["second.jpg", "first.png", "third.webp"]);
-    assert.deepEqual(view.items.slice(1).map((item) => item.position), [1, 2, 3]);
+    assert.deepEqual(view.items.slice(1).map((item) => item.label), ["second.jpg", "first.png"]);
+    assert.deepEqual(view.items.slice(1).map((item) => item.position), [1, 2]);
     assert.equal(view.items.filter((item) => item.locationId != null).length, 1);
     assert.equal(inspected.media.find((row) => row.MimeType === "image/png")?.Hash, unpaddedSha256(png));
-    assert.equal(inspected.media.find((row) => row.MimeType === "image/webp")?.Hash, unpaddedSha256(webp));
     assert.deepEqual(inspected.broken, []);
     assert.equal(inspected.version, 16);
 
@@ -285,7 +283,7 @@ describe("create playlist", () => {
     assert.deepEqual(added.items.slice(1).map((item) => item.position), [1, 2]);
   });
 
-  it("rejects a missing name, an empty playlist, and an oversized image set", () => {
+  it("rejects a missing name, an empty playlist, an oversized image set, and WebP files", () => {
     assert.throws(() => createPlaylist({ name: "  ", images: [{ name: "a.jpg", bytes: firstImage }] }), /playlist name/);
     assert.throws(() => createPlaylist({ name: "Empty" }), /song or at least one image/);
     const huge = Buffer.alloc(80 * 1024 * 1024 + 1, 1);
@@ -293,6 +291,10 @@ describe("create playlist", () => {
     huge[1] = 0xd8;
     huge[2] = 0xff;
     assert.throws(() => createPlaylist({ name: "Too big", images: [{ name: "huge.jpg", bytes: huge }] }), /80 MB/);
+    assert.throws(
+      () => createPlaylist({ name: "No webp", images: [{ name: "photo.webp", bytes: webp }] }),
+      /JPEG or PNG/,
+    );
   });
 });
 

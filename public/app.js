@@ -302,7 +302,7 @@ function createView() {
       <button type="button" class="btn" data-action="add-song">ADD SONG</button>
       <button type="button" class="btn" data-action="add-image">${icon.image}<span>ADD IMAGE</span></button>
     </div>
-    <input id="image-file" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple />
+    <input id="image-file" class="visually-hidden" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple />
     <button type="button" class="save ${ready ? "on" : "off"}" data-action="save-create" ${ready ? "" : "disabled"}>${state.busy ? "SAVING" : "SAVE"}</button>
   </div>`;
 }
@@ -605,8 +605,8 @@ function closeCreate(goHome = true) {
 function isImageFile(file) {
   const type = String(file?.type || "").toLowerCase();
   const name = String(file?.name || "").toLowerCase();
-  return type === "image/jpeg" || type === "image/png" || type === "image/webp"
-    || /\.(jpe?g|png|webp)$/.test(name);
+  if (type === "image/webp" || name.endsWith(".webp")) return false;
+  return type === "image/jpeg" || type === "image/png" || /\.(jpe?g|png)$/.test(name);
 }
 
 function addCreateImages(fileList) {
@@ -614,7 +614,7 @@ function addCreateImages(fileList) {
   if (!draft) return;
   const files = [...fileList || []].filter(isImageFile);
   if (!files.length) {
-    state.error = "Use a JPEG, PNG, or WebP image.";
+    state.error = "Use a JPEG or PNG image.";
     render();
     return;
   }
