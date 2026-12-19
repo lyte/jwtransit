@@ -1,3 +1,11 @@
+import {
+  LETTERBOX_HEIGHT,
+  LETTERBOX_JPEG_QUALITY,
+  LETTERBOX_WIDTH,
+  jpegFileName,
+  letterboxFit,
+} from "./letterbox.js";
+
 const app = document.querySelector("#app");
 const live = document.querySelector("#live");
 const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -27,7 +35,6 @@ const state = {
   settings: null,
   languages: [],
   view: "home",
-  sheet: null,
   dialog: null,
   songs: [],
   songsRtl: false,
@@ -45,6 +52,7 @@ const state = {
   viewer: null,
   viewerReturn: "",
   create: null,
+  edit: null,
   songReturn: "edit",
   dragIndex: null,
 };
@@ -106,7 +114,8 @@ async function api(url, options = {}) {
   if (response.status === 401 && data.pinRequired) {
     state.auth = { pinRequired: true, authenticated: false };
     state.view = "home";
-    state.sheet = null;
+    state.create = null;
+    state.edit = null;
     render();
   }
   if (!response.ok) {
@@ -156,7 +165,7 @@ function languageLabel(language) {
 
 function header() {
   const login = needsLogin();
-  const back = !login && (state.view === "settings" || state.view === "songs" || state.view === "pin" || state.view === "create");
+  const back = !login && (state.view === "settings" || state.view === "songs" || state.view === "pin" || state.view === "create" || state.view === "edit");
   const gear = login
     ? `<span class="icon-btn gear" aria-hidden="true">${icon.gear}</span>`
     : `<button type="button" class="icon-btn gear${state.view === "settings" ? " on" : ""}" data-action="settings" aria-label="Settings">${icon.gear}</button>`;
@@ -224,37 +233,12 @@ function home() {
   return `<div class="main">${banner}${upload}${card}${list}</div>`;
 }
 
-function sheetDirty(sheet) {
-  const name = sheet.name.trim();
-  return name !== sheet.baseName || sheet.track !== sheet.baseTrack;
-}
-
-function sheetHtml() {
-  const sheet = state.sheet;
-  if (!sheet || state.view !== "home") return "";
-  const dirty = sheetDirty(sheet);
-  const counts = countsText(countsOf(sheet.items));
-  return `<button type="button" class="overlay" data-action="close-sheet" aria-label="Close editor"></button>
-    <section class="sheet" role="dialog" aria-labelledby="sheet-title">
-      <div class="grab"></div>
-      <button type="button" class="sheet-x" data-action="close-sheet" aria-label="Close">${icon.close}</button>
-      <div class="stitle">Edit playlist</div>
-      <div class="sname" id="sheet-title">${esc(sheet.name)}</div>
-      <div class="counts">${esc(counts)}</div>
-      ${thumbs(sheet.items, `edit-${sheet.id}`)}
-      <div class="pair">
-        <button type="button" class="btn" data-action="add-song">ADD SONG</button>
-        <button type="button" class="btn" data-action="rename">RENAME</button>
-      </div>
-      <button type="button" class="save ${dirty ? "on" : "off"}" data-action="save" ${dirty ? "" : "disabled"}>SAVE</button>
-    </section>`;
-}
-
 function currentSong() {
-  if (state.songReturn === "create" && state.create?.song) {
-    return { track: state.create.song.track, label: state.create.song.title };
+  if (state.view === "create" || state.songReturn === "create") {
+    if (state.create?.song) return { track: state.create.song.track, label: state.create.song.title };
   }
-  return state.sheet ? songOf(state.sheet.items) : null;
+  if (state.edit?.song) return { track: state.edit.song.track, label: state.edit.song.label };
+  return null;
 }
 
 function createItems(draft) {
@@ -272,30 +256,72 @@ function createItems(draft) {
       index,
       label: image.name,
       thumbUrl: image.url,
+      meta: `Image ${index + 1}`,
     });
   });
   return items;
+}
+
+function editItems(draft) {
+  const items = [];
+  if (draft.song) {
+    items.push({
+      kind: "song",
+      label: draft.song.label,
+      thumbUrl: draft.song.thumbUrl,
+    });
+  }
+  draft.rows.forEach((row, index) => {
+    items.push({
+      kind: row.kind,
+      index,
+      label: row.label,
+      thumbUrl: row.thumbUrl,
+      meta: rowMeta(row, index),
+    });
+  });
+  return items;
+}
+
+function rowMeta(row, index) {
+  if (row.kind === "video") return "Video";
+  if (row.kind === "audio") return "Audio";
+  return `Image ${index + 1}`;
 }
 
 function createReady(draft) {
   return Boolean(draft?.name.trim() && (draft.song || draft.images.length));
 }
 
-function createView() {
-  const draft = state.create;
-  if (!draft) return home();
-  const items = createItems(draft);
-  const ready = createReady(draft) && !state.busy;
+function editReady(draft) {
+  return Boolean(draft?.name.trim() && (draft.song || draft.rows.length));
+}
+
+function editDirty(draft) {
+  if (!draft) return false;
+  if (draft.name.trim() !== draft.baseName) return true;
+  if ((draft.song?.track ?? null) !== draft.baseSongTrack) return true;
+  if (draft.rows.length !== draft.baseRows.length) return true;
+  return draft.rows.some((row, index) => rowSignature(row) !== rowSignature(draft.baseRows[index]));
+}
+
+function rowSignature(row) {
+  if (!row) return "";
+  if (row.type === "new") return `new:${row.key}`;
+  return `existing:${row.id}`;
+}
+
+function draftScreen({ title, nameId, name, items, reorderCount, ready, saveAction, emptyText }) {
   const banner = state.error ? `<p class="banner" role="alert">${esc(state.error)}</p>` : "";
   const list = items.length
-    ? `<div class="draft-list" id="draft-list">${items.map((item) => draftRow(item, draft.images.length)).join("")}</div>`
-    : `<p class="empty-note create-empty">Add a song, images, or both.</p>`;
+    ? `<div class="draft-list" id="draft-list">${items.map((item) => draftRow(item, reorderCount)).join("")}</div>`
+    : `<p class="empty-note create-empty">${esc(emptyText)}</p>`;
   return `<div class="main screen create-screen">
     ${banner}
-    <h1>Create Playlist</h1>
+    <h1>${esc(title)}</h1>
     <label class="create-name">
       <span class="visually-hidden">Playlist name</span>
-      <input id="create-name" class="field" maxlength="80" placeholder="Playlist name" value="${esc(draft.name)}" autocomplete="off" />
+      <input id="${esc(nameId)}" class="field" maxlength="80" placeholder="Playlist name" value="${esc(name)}" autocomplete="off" />
     </label>
     ${list}
     <div class="pair">
@@ -303,25 +329,62 @@ function createView() {
       <button type="button" class="btn" data-action="add-image">${icon.image}<span>ADD IMAGE</span></button>
     </div>
     <input id="image-file" class="visually-hidden" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple />
-    <button type="button" class="save ${ready ? "on" : "off"}" data-action="save-create" ${ready ? "" : "disabled"}>${state.busy ? "SAVING" : "SAVE"}</button>
+    <button type="button" class="save ${ready ? "on" : "off"}" data-action="${saveAction}" ${ready ? "" : "disabled"}>${state.busy ? "SAVING" : "SAVE"}</button>
   </div>`;
 }
 
-function draftRow(item, imageCount) {
+function createView() {
+  const draft = state.create;
+  if (!draft) return home();
+  return draftScreen({
+    title: "Create Playlist",
+    nameId: "create-name",
+    name: draft.name,
+    items: createItems(draft),
+    reorderCount: draft.images.length,
+    ready: createReady(draft) && !state.busy,
+    saveAction: "save-create",
+    emptyText: "Add a song, images, or both.",
+  });
+}
+
+function editView() {
+  const draft = state.edit;
+  if (!draft) return home();
+  const ready = editReady(draft) && editDirty(draft) && !state.busy;
+  return draftScreen({
+    title: "Edit Playlist",
+    nameId: "edit-name",
+    name: draft.name,
+    items: editItems(draft),
+    reorderCount: draft.rows.length,
+    ready,
+    saveAction: "save-edit",
+    emptyText: "Add a song, images, or both.",
+  });
+}
+
+function draftRow(item, reorderCount) {
   if (item.kind === "song") {
+    const picture = item.thumbUrl
+      ? `<span class="thumb"><img src="${esc(item.thumbUrl)}" alt=""></span>`
+      : `<span class="thumb fallback">${esc(item.label)}</span>`;
     return `<div class="draft-row locked">
       <span class="draft-grip locked" aria-hidden="true"></span>
-      <span class="thumb"><img src="${esc(item.thumbUrl)}" alt=""></span>
+      ${picture}
       <div class="grow"><div class="draft-label">${esc(item.label)}</div><div class="draft-meta">Song · stays first</div></div>
       <button type="button" class="ic" data-action="remove-song" aria-label="Remove song">${icon.trash}</button>
     </div>`;
   }
   const upOff = item.index === 0 ? "disabled" : "";
-  const downOff = item.index === imageCount - 1 ? "disabled" : "";
+  const downOff = item.index === reorderCount - 1 ? "disabled" : "";
+  const picture = item.thumbUrl
+    ? `<span class="thumb"><img src="${esc(item.thumbUrl)}" alt=""></span>`
+    : `<span class="thumb fallback">${esc(item.label)}</span>`;
   return `<div class="draft-row" draggable="true" data-index="${item.index}">
     <button type="button" class="draft-grip" data-grip="${item.index}" aria-label="Drag to reorder ${esc(item.label)}">${icon.grip}</button>
-    <span class="thumb"><img src="${esc(item.thumbUrl)}" alt=""></span>
-    <div class="grow"><div class="draft-label">${esc(item.label)}</div><div class="draft-meta">Image ${item.index + 1}</div></div>
+    ${picture}
+    <div class="grow"><div class="draft-label">${esc(item.label)}</div><div class="draft-meta">${esc(item.meta || `Image ${item.index + 1}`)}</div></div>
     <div class="draft-moves">
       <button type="button" class="ic" data-action="move-image" data-index="${item.index}" data-dir="-1" aria-label="Move ${esc(item.label)} up" ${upOff}>${icon.upSmall}</button>
       <button type="button" class="ic" data-action="move-image" data-index="${item.index}" data-dir="1" aria-label="Move ${esc(item.label)} down" ${downOff}>${icon.downSmall}</button>
@@ -510,7 +573,8 @@ function render() {
   else if (state.view === "settings") body = settingsView();
   else if (state.view === "songs") body = songsView();
   else if (state.view === "create") body = createView();
-  else body = home() + sheetHtml();
+  else if (state.view === "edit") body = editView();
+  else body = home();
   app.innerHTML = header() + body + (login ? "" : dialogHtml() + viewerHtml());
   document.body.classList.toggle("viewer-open", Boolean(state.viewer) && !login);
   bindViewer();
@@ -602,6 +666,24 @@ function closeCreate(goHome = true) {
   }
 }
 
+function closeEdit(goHome = true) {
+  if (state.edit) {
+    for (const row of state.edit.rows) {
+      if (row.url) URL.revokeObjectURL(row.url);
+    }
+  }
+  state.edit = null;
+  state.dragIndex = null;
+  if (goHome) {
+    state.view = "home";
+    state.songReturn = "edit";
+  }
+}
+
+function draftEditing() {
+  return (state.view === "create" && state.create) || (state.view === "edit" && state.edit);
+}
+
 function isImageFile(file) {
   const type = String(file?.type || "").toLowerCase();
   const name = String(file?.name || "").toLowerCase();
@@ -609,49 +691,136 @@ function isImageFile(file) {
   return type === "image/jpeg" || type === "image/png" || /\.(jpe?g|png)$/.test(name);
 }
 
-function addCreateImages(fileList) {
-  const draft = state.create;
-  if (!draft) return;
-  const files = [...fileList || []].filter(isImageFile);
-  if (!files.length) {
-    state.error = "Use a JPEG or PNG image.";
+async function decodeOrientedImage(file) {
+  if (typeof createImageBitmap === "function") {
+    try {
+      return await createImageBitmap(file, { imageOrientation: "from-image" });
+    } catch { /* fall through to an Image element */ }
+  }
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  image.decoding = "async";
+  image.src = url;
+  try {
+    await image.decode();
+    image.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
+    return image;
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
+}
+
+async function letterboxImage(file) {
+  const source = await decodeOrientedImage(file);
+  const width = source.width || source.naturalWidth;
+  const height = source.height || source.naturalHeight;
+  const canvas = document.createElement("canvas");
+  canvas.width = LETTERBOX_WIDTH;
+  canvas.height = LETTERBOX_HEIGHT;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#000000";
+  context.fillRect(0, 0, LETTERBOX_WIDTH, LETTERBOX_HEIGHT);
+  const fit = letterboxFit(width, height);
+  context.drawImage(source, fit.x, fit.y, fit.width, fit.height);
+  if (source.src?.startsWith("blob:")) URL.revokeObjectURL(source.src);
+  source.close?.();
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (result) => (result ? resolve(result) : reject(new Error("The image could not be prepared."))),
+      "image/jpeg",
+      LETTERBOX_JPEG_QUALITY,
+    );
+  });
+  return new File([blob], jpegFileName(file.name), { type: "image/jpeg" });
+}
+
+async function preparedImages(fileList) {
+  const incoming = [...fileList || []];
+  if (!incoming.length) return [];
+  if (incoming.some((file) => !isImageFile(file))) {
+    throw new Error("Use a JPEG or PNG image.");
+  }
+  const prepared = [];
+  for (const file of incoming) prepared.push(await letterboxImage(file));
+  return prepared;
+}
+
+async function addDraftImages(fileList) {
+  const creating = state.view === "create" && state.create;
+  const editing = state.view === "edit" && state.edit;
+  if (!creating && !editing) return;
+  try {
+    const files = await preparedImages(fileList);
+    if (!files.length) {
+      state.error = "Use a JPEG or PNG image.";
+      render();
+      return;
+    }
+    const currentSize = creating
+      ? state.create.images.reduce((sum, image) => sum + image.file.size, 0)
+      : state.edit.rows.reduce((sum, row) => sum + (row.file?.size || 0), 0);
+    const nextSize = currentSize + files.reduce((sum, file) => sum + file.size, 0);
+    if (nextSize > 80 * 1024 * 1024) {
+      state.error = "That playlist is larger than 80 MB.";
+      render();
+      return;
+    }
+    for (const file of files) {
+      const entry = {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        key: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        file,
+        name: file.name || "Image",
+        url: URL.createObjectURL(file),
+      };
+      if (creating) state.create.images.push(entry);
+      else {
+        state.edit.rows.push({
+          type: "new",
+          key: entry.key,
+          kind: "image",
+          label: entry.name,
+          thumbUrl: entry.url,
+          file: entry.file,
+          url: entry.url,
+        });
+      }
+    }
+    state.error = "";
     render();
-    return;
-  }
-  const nextSize = draft.images.reduce((sum, image) => sum + image.file.size, 0)
-    + files.reduce((sum, file) => sum + file.size, 0);
-  if (nextSize > 80 * 1024 * 1024) {
-    state.error = "That playlist is larger than 80 MB.";
+  } catch (error) {
+    state.error = error.message || "Use a JPEG or PNG image.";
     render();
-    return;
   }
-  for (const file of files) {
-    draft.images.push({
-      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-      file,
-      name: file.name || "Image",
-      url: URL.createObjectURL(file),
-    });
-  }
-  state.error = "";
+}
+
+function moveDraftItem(from, to) {
+  const list = state.view === "edit" ? state.edit?.rows : state.create?.images;
+  if (!list || from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return;
+  const [item] = list.splice(from, 1);
+  list.splice(to, 0, item);
   render();
 }
 
-function moveCreateImage(from, to) {
-  const images = state.create?.images;
-  if (!images || from === to || from < 0 || to < 0 || from >= images.length || to >= images.length) return;
-  const [item] = images.splice(from, 1);
-  images.splice(to, 0, item);
-  render();
-}
-
-function updateCreateSave() {
-  const button = document.querySelector("[data-action='save-create']");
-  if (!button || !state.create) return;
-  const ready = createReady(state.create) && !state.busy;
-  button.disabled = !ready;
-  button.classList.toggle("on", ready);
-  button.classList.toggle("off", !ready);
+function updateDraftSave() {
+  if (state.view === "create") {
+    const button = document.querySelector("[data-action='save-create']");
+    if (!button || !state.create) return;
+    const ready = createReady(state.create) && !state.busy;
+    button.disabled = !ready;
+    button.classList.toggle("on", ready);
+    button.classList.toggle("off", !ready);
+    return;
+  }
+  if (state.view === "edit") {
+    const button = document.querySelector("[data-action='save-edit']");
+    if (!button || !state.edit) return;
+    const ready = editReady(state.edit) && editDirty(state.edit) && !state.busy;
+    button.disabled = !ready;
+    button.classList.toggle("on", ready);
+    button.classList.toggle("off", !ready);
+  }
 }
 
 async function saveCreate() {
@@ -691,30 +860,82 @@ async function saveCreate() {
 function openEdit(id) {
   const playlist = state.playlists.find((item) => item.id === id);
   if (!playlist) return;
-  const song = songOf(playlist.items);
-  state.sheet = {
+  closeEdit(false);
+  const songItem = songOf(playlist.items);
+  const rows = playlist.items.filter((item) => item.track == null).map((item) => ({
+    type: "existing",
+    id: item.id,
+    kind: item.kind,
+    label: item.label,
+    thumbUrl: item.thumbUrl,
+    fullUrl: item.fullUrl,
+  }));
+  state.edit = {
     id: playlist.id,
-    baseName: playlist.name,
     name: playlist.name,
-    baseTrack: song?.track ?? null,
-    track: song?.track ?? null,
-    items: playlist.items.map((item) => ({ ...item })),
+    baseName: playlist.name,
+    song: songItem
+      ? {
+        id: songItem.id,
+        track: songItem.track,
+        label: songItem.label,
+        thumbUrl: songItem.thumbUrl,
+      }
+      : null,
+    baseSongTrack: songItem?.track ?? null,
+    rows,
+    baseRows: rows.map((row) => ({ ...row })),
   };
-  state.view = "home";
+  state.view = "edit";
+  state.songReturn = "edit";
+  state.error = "";
   render();
+  document.querySelector("#edit-name")?.focus();
 }
 
-async function saveSheet() {
-  const sheet = state.sheet;
-  if (!sheet || !sheetDirty(sheet)) return;
+async function saveEdit() {
+  const draft = state.edit;
+  if (!draft || state.busy) return;
+  const name = draft.name.trim();
+  if (!name) {
+    state.error = "Enter a playlist name.";
+    render();
+    return;
+  }
+  if (!draft.song && !draft.rows.length) {
+    state.error = "Keep at least one item in the playlist.";
+    render();
+    return;
+  }
+  if (!editDirty(draft)) return;
   state.busy = true;
-  const body = {};
-  if (sheet.name.trim() !== sheet.baseName) body.name = sheet.name.trim();
-  if (sheet.track !== sheet.baseTrack) body.track = sheet.track;
+  state.error = "";
+  render();
   try {
-    await api(`/api/playlists/${sheet.id}`, { method: "POST", body });
+    const body = new FormData();
+    body.append("name", name);
+    const items = [];
+    if (draft.song) {
+      if (draft.song.id && draft.song.track === draft.baseSongTrack) items.push({ id: draft.song.id });
+      else {
+        items.push({ song: true });
+        body.append("track", String(draft.song.track));
+      }
+    }
+    let imageIndex = 0;
+    for (const row of draft.rows) {
+      if (row.type === "new") {
+        items.push({ image: imageIndex });
+        body.append("image", row.file, row.file.name);
+        imageIndex += 1;
+      } else {
+        items.push({ id: row.id });
+      }
+    }
+    body.append("items", JSON.stringify(items));
+    await api(`/api/playlists/${draft.id}`, { method: "POST", body });
     state.busy = false;
-    state.sheet = null;
+    closeEdit(true);
     say("Playlist saved.");
     await refresh();
   } catch (error) {
@@ -752,21 +973,15 @@ function useSong() {
     render();
     return;
   }
-  const sheet = state.sheet;
-  if (!sheet) return;
-  const next = {
-    id: "draft-song",
-    label: song.title,
-    kind: "video",
+  const draft = state.edit;
+  if (!draft) return;
+  draft.song = {
+    id: draft.song?.track === song.track ? draft.song.id : null,
     track: song.track,
+    label: song.title,
     thumbUrl: `/api/covers/${song.track}`,
-    fullUrl: `/api/covers/${song.track}`,
   };
-  const index = sheet.items.findIndex((item) => item.track != null);
-  if (index >= 0) sheet.items[index] = { ...sheet.items[index], ...next };
-  else sheet.items.unshift(next);
-  sheet.track = song.track;
-  state.view = "home";
+  state.view = "edit";
   state.pick = null;
   render();
 }
@@ -776,7 +991,7 @@ async function confirmDelete() {
   if (!dialog) return;
   try {
     await api(`/api/playlists/${dialog.id}`, { method: "DELETE" });
-    if (state.sheet?.id === dialog.id) state.sheet = null;
+    if (state.edit?.id === dialog.id) closeEdit(true);
     state.dialog = null;
     say("Playlist deleted.");
     await refresh();
@@ -891,7 +1106,7 @@ function wire() {
     if (action === "create") openCreate();
     if (action === "settings") {
       if (needsLogin()) return;
-      if (state.view === "settings") state.view = state.create ? "create" : "home";
+      if (state.view === "settings") state.view = state.create ? "create" : state.edit ? "edit" : "home";
       else state.view = "settings";
       state.error = "";
       if (state.view === "settings" && !state.languages.length) {
@@ -900,10 +1115,11 @@ function wire() {
       render();
     }
     if (action === "back") {
-      if (state.view === "songs") state.view = state.songReturn === "create" && state.create ? "create" : "home";
+      if (state.view === "songs") state.view = state.songReturn === "create" && state.create ? "create" : state.edit ? "edit" : "home";
       else if (state.view === "pin") state.view = "settings";
       else if (state.view === "create") closeCreate(true);
-      else if (state.view === "settings") state.view = state.create ? "create" : "home";
+      else if (state.view === "edit") closeEdit(true);
+      else if (state.view === "settings") state.view = state.create ? "create" : state.edit ? "edit" : "home";
       else state.view = "home";
       state.pin = "";
       state.pinError = "";
@@ -920,31 +1136,30 @@ function wire() {
       render();
     }
     if (action === "confirm-delete") confirmDelete();
-    if (action === "close-sheet") {
-      state.sheet = null;
-      render();
-    }
     if (action === "add-song") openSongs();
     if (action === "add-image") document.querySelector("#image-file")?.click();
-    if (action === "rename" && state.sheet) {
-      state.dialog = { type: "rename", name: state.sheet.name };
-      render();
-    }
-    if (action === "save") saveSheet();
     if (action === "save-create") saveCreate();
-    if (action === "remove-song" && state.create) {
-      state.create.song = null;
+    if (action === "save-edit") saveEdit();
+    if (action === "remove-song") {
+      if (state.create) state.create.song = null;
+      if (state.edit) state.edit.song = null;
       render();
     }
-    if (action === "remove-image" && state.create) {
+    if (action === "remove-image") {
       const index = Number(target.dataset.index);
-      const [removed] = state.create.images.splice(index, 1);
-      if (removed) URL.revokeObjectURL(removed.url);
+      if (state.create) {
+        const [removed] = state.create.images.splice(index, 1);
+        if (removed) URL.revokeObjectURL(removed.url);
+      }
+      if (state.edit) {
+        const [removed] = state.edit.rows.splice(index, 1);
+        if (removed?.url) URL.revokeObjectURL(removed.url);
+      }
       render();
     }
-    if (action === "move-image" && state.create) {
+    if (action === "move-image") {
       const index = Number(target.dataset.index);
-      moveCreateImage(index, index + Number(target.dataset.dir));
+      moveDraftItem(index, index + Number(target.dataset.dir));
     }
     if (action === "pick") {
       state.pick = state.songs.find((song) => song.track === Number(target.dataset.track)) || null;
@@ -997,7 +1212,7 @@ function wire() {
       uploadFile(file);
     }
     if (target?.id === "image-file") {
-      addCreateImages(target.files);
+      addDraftImages(target.files);
       target.value = "";
     }
     if (target?.id === "language") {
@@ -1016,7 +1231,12 @@ function wire() {
   document.addEventListener("input", (event) => {
     if (event.target?.id === "create-name" && state.create) {
       state.create.name = event.target.value;
-      updateCreateSave();
+      updateDraftSave();
+      return;
+    }
+    if (event.target?.id === "edit-name" && state.edit) {
+      state.edit.name = event.target.value;
+      updateDraftSave();
       return;
     }
     if (event.target?.id === "song-search") {
@@ -1038,9 +1258,6 @@ function wire() {
   document.addEventListener("submit", (event) => {
     if (event.target?.id !== "rename-form") return;
     event.preventDefault();
-    const name = document.querySelector("#rename-input")?.value.trim();
-    if (!name) return;
-    if (state.sheet) state.sheet.name = name.replace(/\.jwlplaylist$/i, "");
     state.dialog = null;
     render();
   });
@@ -1052,10 +1269,10 @@ function wire() {
         return;
       }
       if (state.dialog) state.dialog = null;
-      else if (state.sheet && state.view === "home") state.sheet = null;
-      else if (state.view === "songs") state.view = state.songReturn === "create" && state.create ? "create" : "home";
+      else if (state.view === "songs") state.view = state.songReturn === "create" && state.create ? "create" : state.edit ? "edit" : "home";
       else if (state.view === "create") closeCreate(true);
-      else if (state.view === "settings") state.view = state.create ? "create" : "home";
+      else if (state.view === "edit") closeEdit(true);
+      else if (state.view === "settings") state.view = state.create ? "create" : state.edit ? "edit" : "home";
       else if (state.view !== "home" && !needsLogin()) state.view = "home";
       render();
       return;
@@ -1071,7 +1288,7 @@ function wire() {
 
   document.addEventListener("dragstart", (event) => {
     const row = event.target.closest?.(".draft-row[data-index]");
-    if (!row || !state.create || state.view !== "create") return;
+    if (!row || !draftEditing()) return;
     state.dragIndex = Number(row.dataset.index);
     row.classList.add("dragging");
     event.dataTransfer?.setData("text/plain", String(state.dragIndex));
@@ -1094,19 +1311,19 @@ function wire() {
   });
   document.addEventListener("drop", (event) => {
     const row = event.target.closest?.(".draft-row[data-index]");
-    if (row && state.create && state.view === "create" && state.dragIndex != null) {
+    if (row && draftEditing() && state.dragIndex != null) {
       event.preventDefault();
       const to = Number(row.dataset.index);
       const from = state.dragIndex;
       state.dragIndex = null;
-      moveCreateImage(from, to);
+      moveDraftItem(from, to);
       return;
     }
     const files = [...event.dataTransfer?.files || []];
     if (!files.length || needsLogin()) return;
-    if (state.view === "create" && state.create) {
+    if (draftEditing()) {
       event.preventDefault();
-      addCreateImages(files);
+      addDraftImages(files);
       return;
     }
     const file = files[0];
@@ -1118,7 +1335,7 @@ function wire() {
   let pointerDrag = null;
   document.addEventListener("pointerdown", (event) => {
     const grip = event.target.closest?.("[data-grip]");
-    if (!grip || !state.create || state.view !== "create" || event.pointerType === "mouse") return;
+    if (!grip || !draftEditing() || event.pointerType === "mouse") return;
     pointerDrag = { from: Number(grip.dataset.grip), pointerId: event.pointerId };
     grip.setPointerCapture?.(event.pointerId);
   });
@@ -1134,7 +1351,7 @@ function wire() {
     const from = pointerDrag.from;
     pointerDrag = null;
     document.querySelectorAll(".draft-row.drop-target").forEach((item) => item.classList.remove("drop-target"));
-    if (row) moveCreateImage(from, Number(row.dataset.index));
+    if (row) moveDraftItem(from, Number(row.dataset.index));
   });
 }
 
